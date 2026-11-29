@@ -138,8 +138,8 @@ export class DmAPI {
    * @param {string} [params.stateVersion] - 取得した DM の state_version。post を更新するときは必須です。競合時は再取得してください。
    * @returns {Promise<{ dm: object }>}
    */
-  updateRoom(dmId, { title, members, member, hostId, post, stateVersion } = {}) {
-    return this._client._put(`/dm/${encodeURIComponent(dmId)}`, { title, member: member !== undefined ? member : members, host_id: hostId, post, ...(stateVersion === undefined ? {} : { state_version: stateVersion }) });
+  updateRoom(dmId, { title, members, member, hostId, post, stateVersion, iconData } = {}) {
+    return this._client._put(`/dm/${encodeURIComponent(dmId)}`, { title, member: member !== undefined ? member : members, host_id: hostId, post, ...(stateVersion === undefined ? {} : { state_version: stateVersion }), ...(iconData === undefined ? {} : { icon_data: iconData }) });
   }
 
   /**
