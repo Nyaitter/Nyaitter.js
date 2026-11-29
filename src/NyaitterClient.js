@@ -237,6 +237,10 @@ export class NyaitterClient {
       ...headers,
     };
 
+    if (!reqHeaders['Accept'] && !reqHeaders['accept']) {
+      reqHeaders['Accept'] = 'application/json';
+    }
+
     if (body !== undefined && !isBinary && !reqHeaders['Content-Type'] && !reqHeaders['content-type']) {
       reqHeaders['Content-Type'] = 'application/json';
     }

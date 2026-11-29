@@ -103,3 +103,19 @@ test('request options thread signal and cache to fetch', async () => {
   assert.equal(seen[0].signal, controller.signal);
   assert.equal(seen[1].cache, 'no-store');
 });
+
+test('requests send Accept application/json unless overridden', async () => {
+  const seen = [];
+  const fetch = async (input, init = {}) => {
+    seen.push(init);
+    return new Response(JSON.stringify({ success: true }), {
+      status: 200,
+      headers: { 'content-type': 'application/json' },
+    });
+  };
+  const client = new NyaitterClient({ baseUrl: 'http://127.0.0.1:0/server', fetch });
+  await client.users.get(1);
+  assert.equal(seen[0].headers.Accept, 'application/json');
+  await client.request('GET', '/users/1', { headers: { Accept: 'text/html' } });
+  assert.equal(seen[1].headers.Accept, 'text/html');
+});
