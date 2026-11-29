@@ -62,7 +62,10 @@ test('SDK methods use the documented wire paths, query/body conversion and beare
     ['POST', '/api/notes/bulk'],
   ]);
   assert.deepEqual(calls[6].body, { post_ids: [9, 10] });
-  assert.deepEqual(calls[0].body, { content: 'hello', reply_to: 4, mask: false, lock: false, announcement: false, group_id: 'g', group_announcement: false, reply_control: 'everyone' });
+  const { client_nonce: createNonce, ...createBody } = calls[0].body;
+  assert.equal(typeof createNonce, 'string');
+  assert.ok(createNonce.length > 0);
+  assert.deepEqual(createBody, { content: 'hello', reply_to: 4, mask: false, lock: false, announcement: false, group_id: 'g', group_announcement: false, reply_control: 'everyone' });
   assert.deepEqual(calls[1].query, { mode: 'profile', tab: 'foryou', user_id: '7', sub_type: 'all', ids: '1,2', limit: '30', offset: '0', cursor: 'c' });
   assert.equal(calls[2].body.icon_data, 'data:image/png,x');
   assert.deepEqual(calls[3].body, { decision: 'approve' });

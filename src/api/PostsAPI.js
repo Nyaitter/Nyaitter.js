@@ -258,6 +258,7 @@ export class PostsAPI {
    * @param {number} [params.quoteId] - 引用・リポストする投稿 ID
    * @param {Array<object>} [params.attachments] - 添付ファイル/投票一覧
    * @param {boolean} [params.mask=false] - 閲覧注意マスクフラグ
+   * @param {string} [params.maskReason] - 閲覧注意マスクの理由
    * @param {boolean} [params.lock=false] - フォロワー限定公開フラグ
    * @param {boolean} [params.announcement=false] - アナウンス投稿フラグ
    * @param {string} [params.groupId] - グループ内投稿時のグループID
@@ -265,6 +266,7 @@ export class PostsAPI {
    * @param {'everyone'|'following'|'mentioned_only'} [params.replyControl='everyone'] - 返信可能範囲
    * @param {number} [params.postAsUserId] - インポスター等の代理投稿ユーザーID
    * @param {string|null} [params.scheduledAt] - 投稿日時
+   * @param {string} [params.clientNonce] - 投稿の重複防止キー。省略時は自動生成します
    * @returns {Promise<{ success: boolean, queued: boolean, action_id?: string }>}
    *
    * @example
@@ -277,6 +279,7 @@ export class PostsAPI {
     quoteId,
     attachments,
     mask = false,
+    maskReason,
     lock = false,
     announcement = false,
     groupId,
@@ -284,13 +287,19 @@ export class PostsAPI {
     replyControl = 'everyone',
     postAsUserId,
     scheduledAt,
+    clientNonce,
   } = {}) {
+    const nonce = clientNonce
+      || (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function'
+        ? crypto.randomUUID()
+        : `${Date.now()}-${Math.random().toString(36).slice(2, 9)}`);
     return this._client._post('/posts', {
       content,
       reply_to: replyToId,
       repost_to: quoteId,
       attachments,
       mask: Boolean(mask),
+      mask_reason: maskReason,
       lock: Boolean(lock),
       announcement: Boolean(announcement),
       group_id: groupId,
@@ -298,6 +307,7 @@ export class PostsAPI {
       reply_control: replyControl,
       post_as_user_id: postAsUserId,
       scheduled_at: scheduledAt,
+      client_nonce: nonce,
     });
   }
 
@@ -309,15 +319,17 @@ export class PostsAPI {
    * @param {string} params.content - 更新後の投稿本文
    * @param {Array<object>} [params.attachments] - 添付ファイル
    * @param {boolean} [params.mask] - 閲覧注意マスク
+   * @param {string} [params.maskReason] - 閲覧注意マスクの理由
    * @param {boolean} [params.lock] - 鍵
    * @param {'everyone'|'following'|'mentioned_only'} [params.replyControl] - 返信可能範囲
    * @returns {Promise<{ success: boolean, queued: boolean, action_id?: string }>}
    */
-  update(postId, { content, attachments, mask, lock, replyControl } = {}) {
+  update(postId, { content, attachments, mask, maskReason, lock, replyControl } = {}) {
     return this._client._put(`/posts/${encodeURIComponent(postId)}`, {
       content,
       attachments,
       mask,
+      mask_reason: maskReason,
       lock,
       reply_control: replyControl,
     });
