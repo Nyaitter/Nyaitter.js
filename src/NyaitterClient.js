@@ -37,6 +37,7 @@ import { UIAPI } from './api/UIAPI.js';
 import { SystemAPI } from './api/SystemAPI.js';
 import { NyaitterAuthAPI } from './api/NyaitterAuthAPI.js';
 import { ExtensionsAPI } from './api/ExtensionsAPI.js';
+import { TranslateAPI } from './api/TranslateAPI.js';
 import { RealtimeClient } from './RealtimeClient.js';
 
 export class NyaitterClient {
@@ -85,6 +86,7 @@ export class NyaitterClient {
     this.system = new SystemAPI(this);
     this.nyaitterAuth = new NyaitterAuthAPI(this);
     this.extensions = new ExtensionsAPI(this);
+    this.translate = new TranslateAPI(this);
   }
 
   /**
@@ -170,10 +172,12 @@ export class NyaitterClient {
    * @param {any} [options.body] - 送信する JSON ボディ
    * @param {object} [options.query] - URL クエリパラメータ
    * @param {Record<string, string>} [options.headers] - 追加ヘッダー
+   * @param {AbortSignal} [options.signal] - 中断シグナル
+   * @param {string} [options.cache] - fetch のキャッシュ指定
    * @returns {Promise<any>}
    */
-  async request(method, path, { body, query, headers = {} } = {}) {
-    const response = await this.requestResponse(method, path, { body, query, headers });
+  async request(method, path, { body, query, headers = {}, signal, cache } = {}) {
+    const response = await this.requestResponse(method, path, { body, query, headers, signal, cache });
     const data = await this._parseResponse(response);
 
     if (!response.ok) {
@@ -274,28 +278,28 @@ export class NyaitterClient {
   }
 
   /** @internal */
-  _get(path, query) {
-    return this.request('GET', path, { query });
+  _get(path, query, options) {
+    return this.request('GET', path, { query, ...options });
   }
 
   /** @internal */
-  _post(path, body, query) {
-    return this.request('POST', path, { body, query });
+  _post(path, body, query, options) {
+    return this.request('POST', path, { body, query, ...options });
   }
 
   /** @internal */
-  _put(path, body, query) {
-    return this.request('PUT', path, { body, query });
+  _put(path, body, query, options) {
+    return this.request('PUT', path, { body, query, ...options });
   }
 
   /** @internal */
-  _patch(path, body, query) {
-    return this.request('PATCH', path, { body, query });
+  _patch(path, body, query, options) {
+    return this.request('PATCH', path, { body, query, ...options });
   }
 
   /** @internal */
-  _delete(path, body, query) {
-    return this.request('DELETE', path, { body, query });
+  _delete(path, body, query, options) {
+    return this.request('DELETE', path, { body, query, ...options });
   }
 }
 

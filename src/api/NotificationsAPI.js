@@ -21,12 +21,12 @@ export class NotificationsAPI {
    * const { notifications, notification_unread_count } = await client.notifications.list();
    * console.log(`未読: ${notification_unread_count} 件`);
    */
-  list({ limit = 50, offset = 0, since } = {}) {
+  list({ limit = 50, offset = 0, since } = {}, options) {
     return this._client._get('/notifications', {
       limit,
       offset,
       since: since instanceof Date ? since.toISOString() : since,
-    });
+    }, options);
   }
 
   /**
@@ -93,8 +93,8 @@ export class NotificationsAPI {
    * @example
    * await client.notifications.markAllAsRead();
    */
-  markAllAsRead() {
-    return this._client._put('/notifications/read-all', {});
+  markAllAsRead(options) {
+    return this._client._put('/notifications/read-all', {}, undefined, options);
   }
 
   /**

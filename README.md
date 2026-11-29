@@ -270,7 +270,8 @@ await client.users.updateProfile({
 |---|---|
 | `client.polls` | `get(pollId)` / `vote(pollId, { optionIds })` |
 | `client.ranking` | `getMe()` / `get(kind, opts)` / `getFollowers({ limit })` / `getPosts({ limit })` / `getLikes({ limit })` / `getStars({ limit })` |
-| `client.reports` | `create({ targetKind, targetId, description })` / `list()` / `get(id)` / `update(id, ...)` |
+| `client.reports` | `create({ targetKind, targetId, description })` / `list()` / `get(id)` / `update(id, ...)` / `moderateDirectly(body)` / `undo(id)` |
+| `client.translate` | `translate({ text, targetLanguage, sourceLanguage })` / `translateMany({ texts, targetLanguage, sourceLanguage })` |
 | `client.appeals` | `getStatus()` / `create({ description })` |
 | `client.verification` | `getStatus()` / `apply()` |
 | `client.extensions` | `initiate({ extensionKey, redirectUri })` / `exchangeToken({ extensionKey, code })` / `getUserInfo({ extensionKey, accessToken })`（拡張キーで認証するサーバー間連携） |

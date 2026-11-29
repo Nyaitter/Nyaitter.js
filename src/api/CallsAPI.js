@@ -23,8 +23,8 @@ export class CallsAPI {
    * @example
    * const { stages } = await client.calls.listStages({ query: '雑談' });
    */
-  listStages({ query, offset = 0 } = {}) {
-    return this._client._get('/calls/stages', { query, offset });
+  listStages({ query, offset = 0 } = {}, options) {
+    return this._client._get('/calls/stages', { query, offset }, options);
   }
 
   /**
@@ -86,8 +86,8 @@ export class CallsAPI {
    * @example
    * const info = await client.calls.getStage(stage.id);
    */
-  getStage(id) {
-    return this._client._get(`/calls/stages/${encodeURIComponent(id)}`);
+  getStage(id, options) {
+    return this._client._get(`/calls/stages/${encodeURIComponent(id)}`, undefined, options);
   }
 
   /**
@@ -104,13 +104,13 @@ export class CallsAPI {
    * @param {boolean} [params.allowGuestJoin]
    * @returns {Promise<{ stage: object }>}
    */
-  updateStage(id, { status, speaker_ids, speakerIds, invite_ids, inviteIds, allow_guest_join, allowGuestJoin } = {}) {
+  updateStage(id, { status, speaker_ids, speakerIds, invite_ids, inviteIds, allow_guest_join, allowGuestJoin } = {}, options) {
     return this._client._patch(`/calls/stages/${encodeURIComponent(id)}`, {
       status,
       speaker_ids: speaker_ids !== undefined ? speaker_ids : speakerIds,
       invite_ids: invite_ids !== undefined ? invite_ids : inviteIds,
       allow_guest_join: allow_guest_join !== undefined ? allow_guest_join : allowGuestJoin,
-    });
+    }, undefined, options);
   }
 
   /**

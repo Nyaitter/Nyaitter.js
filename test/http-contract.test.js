@@ -70,3 +70,36 @@ test('profile update preserves both bio aliases and their explicitly supplied fa
     ['PUT', '/server/users/me', { me: false, bio: null }],
   ]);
 });
+
+test('reports direct moderation, undo and translate use Server paths and payload names', async () => {
+  const { client, calls } = mockClient();
+  await client.reports.moderateDirectly({ postId: 9, actions: { deletePost: true } });
+  await client.reports.undo(12);
+  await client.translate.translate({ text: 'hello', targetLanguage: 'ja' });
+  await client.translate.translate({ text: 'hello', targetLanguage: 'ja', sourceLanguage: 'en' });
+  await client.translate.translateMany({ texts: ['a', 'b'], targetLanguage: 'en' });
+  assert.deepEqual(calls.map(({ method, path, body }) => [method, path, body]), [
+    ['POST', '/server/reports/direct', { postId: 9, actions: { deletePost: true } }],
+    ['POST', '/server/reports/12/undo', {}],
+    ['POST', '/server/translate', { text: 'hello', target_language: 'ja' }],
+    ['POST', '/server/translate', { text: 'hello', target_language: 'ja', source_language: 'en' }],
+    ['POST', '/server/translate', { texts: ['a', 'b'], target_language: 'en' }],
+  ]);
+});
+
+test('request options thread signal and cache to fetch', async () => {
+  const seen = [];
+  const fetch = async (input, init = {}) => {
+    seen.push(init);
+    return new Response(JSON.stringify({ success: true }), {
+      status: 200,
+      headers: { 'content-type': 'application/json' },
+    });
+  };
+  const client = new NyaitterClient({ baseUrl: 'http://127.0.0.1:0/server', fetch });
+  const controller = new AbortController();
+  await client.notifications.list({ limit: 5, offset: 10 }, { signal: controller.signal });
+  await client.auth.getMe({ cache: 'no-store' });
+  assert.equal(seen[0].signal, controller.signal);
+  assert.equal(seen[1].cache, 'no-store');
+});

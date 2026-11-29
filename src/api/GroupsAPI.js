@@ -62,8 +62,8 @@ export class GroupsAPI {
    * @example
    * const { groups } = await client.groups.list({ query: 'プログラミング' });
    */
-  list({ query, limit = 20, offset = 0 } = {}) {
-    return this._client._get('/groups', { query, limit, offset });
+  list({ query, limit = 20, offset = 0 } = {}, options) {
+    return this._client._get('/groups', { query, limit, offset }, options);
   }
 
   /**
@@ -75,11 +75,11 @@ export class GroupsAPI {
    * @param {number} [params.offset=0] - 取得開始位置
    * @returns {Promise<{ groups: object[], limit: number, offset: number }>}
    */
-  listMine({ postAsUserId, limit = 50, offset = 0 } = {}) {
+  listMine({ postAsUserId, limit = 50, offset = 0 } = {}, options) {
     return this._client._get('/groups/mine', {
       limit,
       offset,
-    });
+    }, options);
   }
 
   /**
@@ -375,7 +375,7 @@ export class GroupsAPI {
    * @param {string} [params.mode]
    * @returns {Promise<{ posts: object[], has_next: boolean, next_cursor: any }>}
    */
-  getPosts(groupId, { limit = 30, offset = 0, beforeId, cursor, authorId, subType, order, mode } = {}) {
+  getPosts(groupId, { limit = 30, offset = 0, beforeId, cursor, authorId, subType, order, mode } = {}, options) {
     return this._client._get(`/groups/${encodeURIComponent(groupId)}/posts`, {
       limit,
       offset,
@@ -385,6 +385,6 @@ export class GroupsAPI {
       order,
       mode,
       ...(cursor !== undefined && cursor !== null ? { cursor } : {}),
-    });
+    }, options);
   }
 }

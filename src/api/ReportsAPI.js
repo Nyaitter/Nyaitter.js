@@ -90,4 +90,24 @@ export class ReportsAPI {
       action,
     });
   }
+
+  /**
+   * 管理者専用。対象へ直接モデレートを行い、通報として記録します。
+   *
+   * @param {object} body - 対象と実行内容。投稿は `{ postId, actions }`、ユーザーは `{ targetUserId, actions }`
+   * @returns {Promise<{ success: boolean, report: object }>}
+   */
+  moderateDirectly(body = {}) {
+    return this._client._post('/reports/direct', body);
+  }
+
+  /**
+   * 管理者専用。完了した通報の対応を取り消します。
+   *
+   * @param {number} reportId - 通報 ID
+   * @returns {Promise<{ success: boolean, report: object }>}
+   */
+  undo(reportId) {
+    return this._client._post(`/reports/${encodeURIComponent(reportId)}/undo`, {});
+  }
 }

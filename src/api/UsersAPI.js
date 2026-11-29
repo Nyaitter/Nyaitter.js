@@ -83,11 +83,11 @@ export class UsersAPI {
    *
    * @returns {Promise<{ user: import('../models.js').User, isBot: boolean, tokenType: string }>}
    */
-  getMe() {
-    return this._client._get('/auth/me');
+  getMe(options) {
+    return this._client._get('/auth/me', undefined, options);
   }
 
-  getScheduled(userId, { limit = 30, offset = 0 } = {}) { return this._client._get(`/users/${encodeURIComponent(userId)}/scheduled`, { limit, offset }); }
+  getScheduled(userId, { limit = 30, offset = 0 } = {}, options) { return this._client._get(`/users/${encodeURIComponent(userId)}/scheduled`, { limit, offset }, options); }
   /** 管理者専用。対象ユーザーの管理ステータスを取得します。 */
   getUserStatus(userId) { return this._client._get(`/users/${encodeURIComponent(userId)}/status`); }
   /** 管理者専用。対象ユーザーの管理ステータスを更新します。 */
@@ -98,8 +98,8 @@ export class UsersAPI {
   deleteAccount(confirmationToken) { return this._client._delete('/users/me/account', { confirmation_token: confirmationToken }); }
 
   /** @returns {Promise<import('../models.js').UserStatus>} */
-  getStatus() {
-    return this._client._get('/users/me/status');
+  getStatus(options) {
+    return this._client._get('/users/me/status', undefined, options);
   }
 
   /**
@@ -195,16 +195,16 @@ export class UsersAPI {
    * @param {number[]|string} userIds - ユーザー ID の配列またはカンマ区切り文字列
    * @returns {Promise<{ users: import('../models.js').User[] }>}
    */
-  getBatch(userIds) {
+  getBatch(userIds, options) {
     const ids = Array.isArray(userIds) ? userIds.join(',') : userIds;
-    return this._client._get('/users', { ids });
+    return this._client._get('/users', { ids }, options);
   }
 
   /**
    * `getBatch()` のエイリアスです。
    */
-  getUsers(userIds) {
-    return this.getBatch(userIds);
+  getUsers(userIds, options) {
+    return this.getBatch(userIds, options);
   }
 
   /**
@@ -270,8 +270,8 @@ export class UsersAPI {
    * @param {number} [params.offset=0] - 取得開始位置
    * @returns {Promise<{ posts: object[], has_more: boolean }>}
    */
-  getLikes(userId, { limit = 30, offset = 0 } = {}) {
-    return this._client._get(`/users/${encodeURIComponent(userId)}/likes`, { limit, offset });
+  getLikes(userId, { limit = 30, offset = 0 } = {}, options) {
+    return this._client._get(`/users/${encodeURIComponent(userId)}/likes`, { limit, offset }, options);
   }
 
   /**
@@ -283,8 +283,8 @@ export class UsersAPI {
    * @param {number} [params.offset=0] - 取得開始位置
    * @returns {Promise<{ posts: object[], has_more: boolean }>}
    */
-  getStars(userId, { limit = 30, offset = 0 } = {}) {
-    return this._client._get(`/users/${encodeURIComponent(userId)}/stars`, { limit, offset });
+  getStars(userId, { limit = 30, offset = 0 } = {}, options) {
+    return this._client._get(`/users/${encodeURIComponent(userId)}/stars`, { limit, offset }, options);
   }
 
   /**
@@ -297,12 +297,12 @@ export class UsersAPI {
    * @param {string|null} [params.cursor=null] - ページネーションカーソル
    * @returns {Promise<{ followers: import('../models.js').User[], has_more: boolean, next_cursor?: string|null }>}
    */
-  getFollowers(userId, { limit = 20, offset = 0, cursor = null } = {}) {
+  getFollowers(userId, { limit = 20, offset = 0, cursor = null } = {}, options) {
     return this._client._get(`/users/${encodeURIComponent(userId)}/followers`, {
       limit,
       offset: cursor ? undefined : offset,
       cursor: cursor || undefined,
-    });
+    }, options);
   }
 
   /**
@@ -315,12 +315,12 @@ export class UsersAPI {
    * @param {string|null} [params.cursor=null] - ページネーションカーソル
    * @returns {Promise<{ following: import('../models.js').User[], has_more: boolean, next_cursor?: string|null }>}
    */
-  getFollowing(userId, { limit = 20, offset = 0, cursor = null } = {}) {
+  getFollowing(userId, { limit = 20, offset = 0, cursor = null } = {}, options) {
     return this._client._get(`/users/${encodeURIComponent(userId)}/following`, {
       limit,
       offset: cursor ? undefined : offset,
       cursor: cursor || undefined,
-    });
+    }, options);
   }
 
   /**
@@ -397,7 +397,7 @@ export class UsersAPI {
    * @param {import('../models.js').UserSettings} [params.settings] - 表示設定を含む設定。表示ランクの各項目は null で解除
    * @returns {Promise<{ user: import('../models.js').User }>}
    */
-  updateProfile({ name, me, bio, headerImage, iconData, settings } = {}) {
+  updateProfile({ name, me, bio, headerImage, iconData, settings, handleId } = {}) {
     return this._client._put('/users/me', {
       name,
       me,
@@ -405,6 +405,7 @@ export class UsersAPI {
       header_image: headerImage,
       icon_data: iconData,
       settings,
+      handle_id: handleId,
     });
   }
 

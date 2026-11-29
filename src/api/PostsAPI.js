@@ -155,7 +155,8 @@ export class PostsAPI {
     offset = 0,
     beforeId,
     cursor,
-  } = {}) {
+    order,
+  } = {}, options) {
     return this._client._get('/posts/page', {
       mode,
       tab,
@@ -167,8 +168,9 @@ export class PostsAPI {
       limit,
       offset,
       before_id: beforeId,
+      order,
       ...(cursor !== undefined && cursor !== null ? { cursor } : {}),
-    });
+    }, options);
   }
 
   /**

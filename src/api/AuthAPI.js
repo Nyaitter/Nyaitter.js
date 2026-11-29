@@ -9,10 +9,10 @@ export class AuthAPI {
     this._client = client;
   }
 
-  getProviders() { return this._client._get('/auth/providers'); }
+  getProviders(options) { return this._client._get('/auth/providers', undefined, options); }
   verifyProvider(provider, body = {}) { return this._client._post(`/auth/${encodeURIComponent(provider)}/verify`, body); }
   pollLoginApproval(id, approvalToken) { return this._client._post(`/auth/login-approvals/${encodeURIComponent(id)}/poll`, { approval_token: approvalToken }); }
-  getLinkedProviders() { return this._client._get('/auth/linked-providers'); }
+  getLinkedProviders(options) { return this._client._get('/auth/linked-providers', undefined, options); }
   initiateProvider(provider, body = {}) { return this._client._post(`/auth/${encodeURIComponent(provider)}/initiate`, body); }
   initiateProviderLink(provider, body = {}) { return this._client._post(`/auth/link/${encodeURIComponent(provider)}/initiate`, body); }
   verifyProviderLink(provider, body = {}) { return this._client._post(`/auth/link/${encodeURIComponent(provider)}/verify`, body); }
@@ -99,8 +99,8 @@ export class AuthAPI {
    *
    * @returns {Promise<{ user: object, isBot: boolean, tokenType: string }>}
    */
-  getMe() {
-    return this._client._get('/auth/me');
+  getMe(options) {
+    return this._client._get('/auth/me', undefined, options);
   }
 
   /**
