@@ -38,6 +38,7 @@ import { SystemAPI } from './api/SystemAPI.js';
 import { NyaitterAuthAPI } from './api/NyaitterAuthAPI.js';
 import { ExtensionsAPI } from './api/ExtensionsAPI.js';
 import { TranslateAPI } from './api/TranslateAPI.js';
+import { DecorationsAPI } from './api/DecorationsAPI.js';
 import { RealtimeClient } from './RealtimeClient.js';
 
 export class NyaitterClient {
@@ -87,6 +88,7 @@ export class NyaitterClient {
     this.nyaitterAuth = new NyaitterAuthAPI(this);
     this.extensions = new ExtensionsAPI(this);
     this.translate = new TranslateAPI(this);
+    this.decorations = new DecorationsAPI(this);
   }
 
   /**
