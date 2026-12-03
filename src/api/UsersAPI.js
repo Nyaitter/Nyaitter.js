@@ -324,6 +324,24 @@ export class UsersAPI {
   }
 
   /**
+   * ユーザーのフレンド（相互フォロー）一覧を取得します。
+   *
+   * @param {number} userId - ユーザー ID
+   * @param {object} [params]
+   * @param {number} [params.limit=20] - 取得件数
+   * @param {number} [params.offset=0] - 取得開始位置
+   * @param {string|null} [params.cursor=null] - ページネーションカーソル
+   * @returns {Promise<{ friends: import('../models.js').User[], has_more: boolean, next_cursor?: string|null }>}
+   */
+  getFriends(userId, { limit = 20, offset = 0, cursor = null } = {}, options) {
+    return this._client._get(`/users/${encodeURIComponent(userId)}/friends`, {
+      limit,
+      offset: cursor ? undefined : offset,
+      cursor: cursor || undefined,
+    }, options);
+  }
+
+  /**
    * ユーザーの固定投稿 ID を取得します。
    * 名前は複数形ですが、現行Serverの `GET /users/:id/pin` は固定投稿を1件だけ持ち、
    * 戻り値は単数の `{ pin_id }` です（投稿の配列ではありません）。
