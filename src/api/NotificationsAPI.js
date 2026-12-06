@@ -90,6 +90,16 @@ export class NotificationsAPI {
   }
 
   /**
+   * 指定したポストに紐づく自分の通知をすべて既読にします。
+   *
+   * @param {number} postId - ポスト ID
+   * @returns {Promise<{ success: boolean, notification_unread_count: number }>}
+   */
+  markAsReadByPost(postId) {
+    return this._client._put('/notifications/read-by-post', { post_id: postId });
+  }
+
+  /**
    * すべての通知を既読にします。
    *
    * @returns {Promise<{ success: boolean, notification_unread_count: number }>}

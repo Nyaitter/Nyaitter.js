@@ -30,7 +30,7 @@ const expected = [
   'DELETE /spaces/:spaceId/messages/:messageId',
   'POST /notifications', 'GET /notifications', 'GET /notifications/unread',
   'PUT /notifications/:id/read', 'PUT /notifications/:id/clicked', 'DELETE /notifications/:id',
-  'PUT /notifications/read-all', 'PUT /notifications/click-all',
+  'PUT /notifications/read-all', 'PUT /notifications/click-all', 'PUT /notifications/read-by-post',
   'GET /calls/stages', 'POST /calls/stages', 'GET /calls/stages/:id',
   'POST /calls/stages/:id/guest-session', 'DELETE /calls/stages/guest-session',
   'PATCH /calls/stages/:id', 'GET /calls/dm/:id',
