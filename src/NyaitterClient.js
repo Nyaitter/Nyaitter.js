@@ -21,6 +21,7 @@ import { UsersAPI } from './api/UsersAPI.js';
 import { DmAPI } from './api/DmAPI.js';
 import { CallsAPI } from './api/CallsAPI.js';
 import { SpacesAPI } from './api/SpacesAPI.js';
+import { ConnectAPI } from './api/ConnectAPI.js';
 import { NotificationsAPI } from './api/NotificationsAPI.js';
 import { GroupsAPI } from './api/GroupsAPI.js';
 import { UploadsAPI } from './api/UploadsAPI.js';
@@ -71,6 +72,7 @@ export class NyaitterClient {
     this.dm = new DmAPI(this);
     this.calls = new CallsAPI(this);
     this.spaces = new SpacesAPI(this);
+    this.connect = new ConnectAPI(this);
     this.notifications = new NotificationsAPI(this);
     this.groups = new GroupsAPI(this);
     this.uploads = new UploadsAPI(this);

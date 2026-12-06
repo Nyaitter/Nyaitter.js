@@ -61,6 +61,53 @@ const SPACE_EVENTS = {
 };
 
 /**
+ * サーバーの `connect_*` メッセージ種別をクライアント側イベント名へ変換します。
+ * @type {Record<string, string>}
+ */
+const CONNECT_EVENTS = {
+  connect_roster: 'connectRoster',
+  connect_signal: 'connectSignal',
+  connect_invited: 'connectInvited',
+  connect_memory_updated: 'connectMemoryUpdated',
+  connect_participant_joined: 'connectParticipantJoined',
+  connect_participant_left: 'connectParticipantLeft',
+  connect_participant_removed: 'connectParticipantRemoved',
+  connect_instance_ended: 'connectInstanceEnded',
+  'connect:error': 'connectError',
+};
+
+/**
+ * サーバーの `connect_*` ペイロード（snake_case）をクライアント側の形へ変換します。
+ * @param {object} data
+ * @returns {object}
+ */
+function normalizeConnectEvent(data) {
+  const base = { instanceId: data.instance_id };
+  switch (data.type) {
+    case 'connect_roster':
+      return {
+        ...base,
+        roster: data.roster,
+        joinedUserId: data.joined_user_id ?? null,
+        leftUserId: data.left_user_id ?? null,
+      };
+    case 'connect_signal':
+      return { ...base, fromUserId: data.from_user_id, data: data.data };
+    case 'connect_invited':
+      return { ...base, fromUserId: data.from_user_id };
+    case 'connect_memory_updated':
+      return { ...base, memory: data.memory ?? null };
+    case 'connect_participant_joined':
+    case 'connect_participant_left':
+      return { ...base, userId: data.user_id };
+    case 'connect:error':
+      return { ...base, message: data.message };
+    default:
+      return base;
+  }
+}
+
+/**
  * サーバーの `space_*` ペイロード（snake_case）をクライアント側の形へ変換します。
  * @param {object} data
  * @returns {object}
@@ -138,6 +185,16 @@ export class RealtimeClient {
    * - `'spaceDeleted'`  — スペースの削除 `({ spaceId }) => void`
    * - `'spaceMemberLeft'` — スペースからの退出 `({ spaceId, userId }) => void`
    * - `'spaceSignal'`   — スペースボイスの WebRTC シグナル `({ spaceId, channelId, fromUserId, data }) => void`
+   * - `'connect'`       — NyaitterConnect 系イベント全般（サーバーの `connect_*` 生ペイロード） `(payload: object) => void`
+   * - `'connectRoster'` — インスタンスの接続中参加者一覧 `({ instanceId, roster, joinedUserId, leftUserId }) => void`
+   * - `'connectSignal'` — P2P シグナル `({ instanceId, fromUserId, data }) => void`
+   * - `'connectInvited'` — インスタンスへ招待された `({ instanceId, fromUserId }) => void`
+   * - `'connectMemoryUpdated'` — インスタンスの Memory が更新された `({ instanceId, memory }) => void`
+   * - `'connectParticipantJoined'` — 参加者の追加 `({ instanceId, userId }) => void`
+   * - `'connectParticipantLeft'` — 参加者の退出 `({ instanceId, userId }) => void`
+   * - `'connectParticipantRemoved'` — ホストに退出させられた `({ instanceId }) => void`
+   * - `'connectInstanceEnded'` — インスタンスの終了 `({ instanceId }) => void`
+   * - `'connectError'`  — 接続仲介のエラー `({ instanceId, message }) => void`
    * - `'spaceVoiceRoster'` — スペースボイスの参加者一覧 `({ spaceId, channelId, roster, joinedUserId, leftUserId }) => void`
    * - `'open'`          — 接続完了 `() => void`
    * - `'close'`         — 切断 `() => void`
@@ -280,6 +337,14 @@ export class RealtimeClient {
       const event = SPACE_EVENTS[data.type];
       if (event) this._emit(event, normalizeSpaceEvent(data));
       this._emit('space', data);
+      return;
+    }
+
+    // connect_* / connect:error は種別ごとのイベントと汎用 'connect' の両方へ流す
+    if (typeof data?.type === 'string' && (data.type.startsWith('connect_') || data.type === 'connect:error')) {
+      const event = CONNECT_EVENTS[data.type];
+      if (event) this._emit(event, normalizeConnectEvent(data));
+      this._emit('connect', data);
       return;
     }
 
@@ -655,6 +720,45 @@ export class RealtimeClient {
       type: 'space:signal',
       spaceId: String(spaceId),
       channelId: String(channelId),
+      toUserId: Number(toUserId),
+      data,
+    });
+  }
+
+  /**
+   * NyaitterConnect のインスタンスへ接続します。
+   * 接続中の参加者一覧は `'connectRoster'` イベントで届きます。
+   *
+   * @param {object} params
+   * @param {string} params.instanceId - インスタンス ID
+   */
+  joinConnect({ instanceId } = {}) {
+    this.send({ type: 'connect:join', instanceId: String(instanceId) });
+  }
+
+  /**
+   * NyaitterConnect のインスタンスから切断します。
+   *
+   * @param {object} params
+   * @param {string} params.instanceId - インスタンス ID
+   */
+  leaveConnect({ instanceId } = {}) {
+    this.send({ type: 'connect:leave', instanceId: String(instanceId) });
+  }
+
+  /**
+   * 同じインスタンスに接続中の特定の参加者へ P2P シグナル（SDP / ICE）を送信します。
+   * 相手には `'connectSignal'` イベントで届きます。
+   *
+   * @param {object} params
+   * @param {string} params.instanceId - インスタンス ID
+   * @param {string|number} params.toUserId - 送信先のユーザー ID
+   * @param {object} params.data - `{ description }` または `{ candidate }`
+   */
+  sendConnectSignal({ instanceId, toUserId, data } = {}) {
+    this.send({
+      type: 'connect:signal',
+      instanceId: String(instanceId),
       toUserId: Number(toUserId),
       data,
     });
