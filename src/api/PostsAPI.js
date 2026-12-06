@@ -215,11 +215,12 @@ export class PostsAPI {
    * @param {string} [params.cursor] - キーセットカーソル
    * @returns {Promise<{ replies: object[], has_more: boolean, next_cursor?: string|null, offset: number, limit: number }>}
    */
-  getReplies(postId, { limit = 20, offset = 0, cursor } = {}) {
+  getReplies(postId, { limit = 20, offset = 0, cursor, order } = {}) {
     return this._client._get(`/posts/${postId}/replies`, {
       limit,
       offset,
       ...(cursor !== undefined && cursor !== null ? { cursor } : {}),
+      ...(order !== undefined && order !== null ? { order } : {}),
     });
   }
 
@@ -234,6 +235,19 @@ export class PostsAPI {
    */
   getThread(postId, { limit = 50, offset = 0 } = {}) {
     return this._client._get(`/posts/${postId}/thread`, { limit, offset });
+  }
+
+  /**
+   * 投稿の関連ポスト一覧を取得します。
+   *
+   * @param {number} postId - 投稿 ID
+   * @param {object} [params]
+   * @param {number} [params.limit=30] - 取得件数
+   * @param {number} [params.offset=0] - 取得開始位置
+   * @returns {Promise<{ posts: object[], has_more: boolean, offset: number, limit: number }>}
+   */
+  getRelated(postId, { limit = 30, offset = 0 } = {}) {
+    return this._client._get(`/posts/${postId}/related`, { limit, offset });
   }
 
   /**

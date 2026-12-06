@@ -16,7 +16,8 @@
 | POST `/metrics` (posts, optional) | `posts.getMetrics` | `{post_ids}` → `{metrics}` |
 | GET `/:id/thread` (posts, optional) | `posts.getThread` | limit/offset。 |
 | GET `/:id` (posts, optional) | `posts.get` | `{post}` |
-| GET `/:id/replies` (posts, optional) | `posts.getReplies` | limit/offset/cursor。 |
+| GET `/:id/replies` (posts, optional) | `posts.getReplies` | limit/offset/cursor/order（latest/popular）。 |
+| GET `/:id/related` (posts, optional) | `posts.getRelated` | limit/offset。`{posts, has_more}` |
 | POST `/:id/like` (posts, required) | `posts.like`, `posts.unlike` | 空body。 |
 | POST `/:id/star` (posts, required) | `posts.star`, `posts.unstar` | 空body。 |
 | DELETE `/:id` (posts, required) | `posts.delete`, `posts.unrepost` | `{success}` / queued action。 |
