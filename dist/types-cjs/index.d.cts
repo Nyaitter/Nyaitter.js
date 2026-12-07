@@ -1,4 +1,5 @@
 export { NyaitterClient, NyaitterError } from './NyaitterClient.cjs';
+export { SDK_VERSION } from './version.cjs';
 export { RealtimeClient } from './RealtimeClient.cjs';
 export { AuthAPI } from './api/AuthAPI.cjs';
 export { PostsAPI } from './api/PostsAPI.cjs';

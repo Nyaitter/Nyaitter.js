@@ -1,3 +1,6 @@
+// src/version.js
+var SDK_VERSION = "0.3.0";
+
 // src/api/AuthAPI.js
 var AuthAPI = class {
   /** @param {import('../NyaitterClient.js').NyaitterClient} client */
@@ -3877,6 +3880,9 @@ var NyaitterClient = class {
     const reqHeaders = {
       ...headers
     };
+    if (!reqHeaders["X-Nyaitter-JS-Version"] && !reqHeaders["x-nyaitter-js-version"]) {
+      reqHeaders["X-Nyaitter-JS-Version"] = SDK_VERSION;
+    }
     if (!reqHeaders["Accept"] && !reqHeaders["accept"]) {
       reqHeaders["Accept"] = "application/json";
     }
@@ -3970,6 +3976,7 @@ export {
   RealtimeClient,
   ReportsAPI,
   RulesAPI,
+  SDK_VERSION,
   SpacesAPI,
   SystemAPI,
   TranslateAPI,

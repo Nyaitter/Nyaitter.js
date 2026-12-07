@@ -13,6 +13,7 @@
  * await client.posts.create({ content: 'こんにちは！' });
  */
 
+import { SDK_VERSION } from './version.js';
 import { AuthAPI } from './api/AuthAPI.js';
 import { PostsAPI } from './api/PostsAPI.js';
 import { NotesAPI } from './api/NotesAPI.js';
@@ -240,6 +241,10 @@ export class NyaitterClient {
     const reqHeaders = {
       ...headers,
     };
+
+    if (!reqHeaders['X-Nyaitter-JS-Version'] && !reqHeaders['x-nyaitter-js-version']) {
+      reqHeaders['X-Nyaitter-JS-Version'] = SDK_VERSION;
+    }
 
     if (!reqHeaders['Accept'] && !reqHeaders['accept']) {
       reqHeaders['Accept'] = 'application/json';

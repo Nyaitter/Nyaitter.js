@@ -41,6 +41,7 @@ __export(index_exports, {
   RealtimeClient: () => RealtimeClient,
   ReportsAPI: () => ReportsAPI,
   RulesAPI: () => RulesAPI,
+  SDK_VERSION: () => SDK_VERSION,
   SpacesAPI: () => SpacesAPI,
   SystemAPI: () => SystemAPI,
   TranslateAPI: () => TranslateAPI,
@@ -53,6 +54,9 @@ __export(index_exports, {
   getUserIconUrl: () => getUserIconUrl
 });
 module.exports = __toCommonJS(index_exports);
+
+// src/version.js
+var SDK_VERSION = "0.3.0";
 
 // src/api/AuthAPI.js
 var AuthAPI = class {
@@ -3933,6 +3937,9 @@ var NyaitterClient = class {
     const reqHeaders = {
       ...headers
     };
+    if (!reqHeaders["X-Nyaitter-JS-Version"] && !reqHeaders["x-nyaitter-js-version"]) {
+      reqHeaders["X-Nyaitter-JS-Version"] = SDK_VERSION;
+    }
     if (!reqHeaders["Accept"] && !reqHeaders["accept"]) {
       reqHeaders["Accept"] = "application/json";
     }
