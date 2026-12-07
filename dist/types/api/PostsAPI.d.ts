@@ -141,6 +141,7 @@ export declare class PostsAPI {
      * @param {number} [params.offset=0] - 取得開始位置
      * @param {number} [params.beforeId] - カーソル
      * @param {string} [params.cursor] - キーセットカーソル
+     * @param {'latest'|'oldest'|'recommended'} [params.order] - 並び順
      * @returns {Promise<{ posts: object[], has_more: boolean, next_cursor: any, context?: any, meta?: any }>}
      */
     getPage({ mode, tab, query, userId, subType, pinId, ids, limit, offset, beforeId, cursor, order, }?: {
@@ -155,6 +156,7 @@ export declare class PostsAPI {
         offset?: number;
         beforeId?: number;
         cursor?: string;
+        order?: 'latest' | 'oldest' | 'recommended';
     }, options: any): Promise<{
         posts: object[];
         has_more: boolean;
@@ -209,12 +211,14 @@ export declare class PostsAPI {
      * @param {number} [params.limit=20] - 取得件数
      * @param {number} [params.offset=0] - 取得開始位置
      * @param {string} [params.cursor] - キーセットカーソル
+     * @param {'latest'|'popular'|'related'} [params.order] - 並び順
      * @returns {Promise<{ replies: object[], has_more: boolean, next_cursor?: string|null, offset: number, limit: number }>}
      */
     getReplies(postId: number, { limit, offset, cursor, order }?: {
         limit?: number;
         offset?: number;
         cursor?: string;
+        order?: 'latest' | 'popular' | 'related';
     }): Promise<{
         replies: object[];
         has_more: boolean;

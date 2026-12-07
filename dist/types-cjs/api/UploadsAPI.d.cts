@@ -71,12 +71,13 @@ export declare class UploadsAPI {
     /**
      * アップロード済みファイルを削除します。
      *
-     * @param {object|string[]} params - 削除するファイル ID リストまたはオプション
-     * @param {string[]} [params.fileIds] - ファイル ID 配列
-     * @param {number} [params.asUserId] - インポスター代理削除時のユーザー ID
+     * @param {string[]|{fileIds?: string[], asUserId?: number}} params - 削除するファイル ID リストまたはオプション（asUserId はインポスター代理削除時のユーザー ID）
      * @returns {Promise<{ success: boolean, deleted_count: number }>}
      */
-    delete(params: object | string[]): Promise<{
+    delete(params: string[] | {
+        fileIds?: string[];
+        asUserId?: number;
+    }): Promise<{
         success: boolean;
         deleted_count: number;
     }>;

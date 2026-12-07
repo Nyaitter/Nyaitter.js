@@ -31,6 +31,9 @@ export declare class RealtimeClient {
     _pingInterval: number | null;
     _reconnectTimer: number | null;
     _shouldReconnect: boolean;
+    _defaultAutoReconnect: boolean;
+    _defaultReconnectDelayMs: number;
+    _reconnectDelayMs: number;
     _callRoom: {
         kind: "dm" | "stage";
         id: string | number;
@@ -39,11 +42,16 @@ export declare class RealtimeClient {
         id: string;
     } | null;
     _spaceSubscriptions: Set<any>;
-    _reconnectDelayMs: number | undefined;
     /**
      * @param {import('./NyaitterClient.cjs').NyaitterClient} client
+     * @param {object} [options]
+     * @param {boolean} [options.autoReconnect=true] - 切断時の自動再接続
+     * @param {number} [options.reconnectDelayMs=3000] - 再接続待機時間
      */
-    constructor(client: import('./NyaitterClient.cjs').NyaitterClient);
+    constructor(client: import('./NyaitterClient.cjs').NyaitterClient, { autoReconnect, reconnectDelayMs }?: {
+        autoReconnect?: boolean;
+        reconnectDelayMs?: number;
+    });
     /**
      * イベントリスナーを登録します。
      *

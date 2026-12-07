@@ -141,6 +141,7 @@ export class PostsAPI {
    * @param {number} [params.offset=0] - 取得開始位置
    * @param {number} [params.beforeId] - カーソル
    * @param {string} [params.cursor] - キーセットカーソル
+   * @param {'latest'|'oldest'|'recommended'} [params.order] - 並び順
    * @returns {Promise<{ posts: object[], has_more: boolean, next_cursor: any, context?: any, meta?: any }>}
    */
   getPage({
@@ -223,6 +224,7 @@ export class PostsAPI {
    * @param {number} [params.limit=20] - 取得件数
    * @param {number} [params.offset=0] - 取得開始位置
    * @param {string} [params.cursor] - キーセットカーソル
+   * @param {'latest'|'popular'|'related'} [params.order] - 並び順
    * @returns {Promise<{ replies: object[], has_more: boolean, next_cursor?: string|null, offset: number, limit: number }>}
    */
   getReplies(postId, { limit = 20, offset = 0, cursor, order } = {}) {

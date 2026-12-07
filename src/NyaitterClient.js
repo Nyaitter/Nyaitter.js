@@ -47,9 +47,9 @@ export class NyaitterClient {
   /**
    * @param {object} options
    * @param {string} options.baseUrl - Nyaitter サーバーの URL
-   * @param {string} [options.token] - Bot トークンまたはアクセストークン
-   * @param {string} [options.extensionKey] - 拡張 API キー（`client.extensions` 用）
-   * @param {typeof fetch} [options.fetch] - カスタム fetch 関数
+   * @param {string|null} [options.token] - Bot トークンまたはアクセストークン
+   * @param {string|null} [options.extensionKey] - 拡張 API キー（`client.extensions` 用）
+   * @param {typeof fetch|null} [options.fetch] - カスタム fetch 関数
    * @param {any} [options.WebSocket] - カスタム WebSocket クラス
    */
   constructor({ baseUrl, token = null, extensionKey = null, fetch: customFetch = null, WebSocket: customWebSocket = null } = {}) {

@@ -56,7 +56,7 @@ __export(index_exports, {
 module.exports = __toCommonJS(index_exports);
 
 // src/version.js
-var SDK_VERSION = "0.3.1";
+var SDK_VERSION = "0.3.2";
 
 // src/api/AuthAPI.js
 var AuthAPI = class {
@@ -371,6 +371,7 @@ var PostsAPI = class {
    * @param {number} [params.offset=0] - 取得開始位置
    * @param {number} [params.beforeId] - カーソル
    * @param {string} [params.cursor] - キーセットカーソル
+   * @param {'latest'|'oldest'|'recommended'} [params.order] - 並び順
    * @returns {Promise<{ posts: object[], has_more: boolean, next_cursor: any, context?: any, meta?: any }>}
    */
   getPage({
@@ -449,6 +450,7 @@ var PostsAPI = class {
    * @param {number} [params.limit=20] - 取得件数
    * @param {number} [params.offset=0] - 取得開始位置
    * @param {string} [params.cursor] - キーセットカーソル
+   * @param {'latest'|'popular'|'related'} [params.order] - 並び順
    * @returns {Promise<{ replies: object[], has_more: boolean, next_cursor?: string|null, offset: number, limit: number }>}
    */
   getReplies(postId, { limit = 20, offset = 0, cursor, order } = {}) {
@@ -2294,9 +2296,7 @@ var UploadsAPI = class {
   /**
    * アップロード済みファイルを削除します。
    *
-   * @param {object|string[]} params - 削除するファイル ID リストまたはオプション
-   * @param {string[]} [params.fileIds] - ファイル ID 配列
-   * @param {number} [params.asUserId] - インポスター代理削除時のユーザー ID
+   * @param {string[]|{fileIds?: string[], asUserId?: number}} params - 削除するファイル ID リストまたはオプション（asUserId はインポスター代理削除時のユーザー ID）
    * @returns {Promise<{ success: boolean, deleted_count: number }>}
    */
   delete(params) {
@@ -3207,14 +3207,20 @@ function normalizeSpaceEvent(data) {
 var RealtimeClient = class {
   /**
    * @param {import('./NyaitterClient.js').NyaitterClient} client
+   * @param {object} [options]
+   * @param {boolean} [options.autoReconnect=true] - 切断時の自動再接続
+   * @param {number} [options.reconnectDelayMs=3000] - 再接続待機時間
    */
-  constructor(client) {
+  constructor(client, { autoReconnect = true, reconnectDelayMs = 3e3 } = {}) {
     this._client = client;
     this._ws = null;
     this._listeners = /* @__PURE__ */ new Map();
     this._pingInterval = null;
     this._reconnectTimer = null;
     this._shouldReconnect = false;
+    this._defaultAutoReconnect = autoReconnect;
+    this._defaultReconnectDelayMs = reconnectDelayMs;
+    this._reconnectDelayMs = reconnectDelayMs;
     this._callRoom = null;
     this._spaceSubscriptions = /* @__PURE__ */ new Set();
   }
@@ -3311,7 +3317,7 @@ var RealtimeClient = class {
    * @param {number}  [options.reconnectDelayMs=3000] - 再接続までの待機時間
    * @returns {Promise<void>} 接続完了で resolve
    */
-  connect({ autoReconnect = true, reconnectDelayMs = 3e3 } = {}) {
+  connect({ autoReconnect = this._defaultAutoReconnect, reconnectDelayMs = this._defaultReconnectDelayMs } = {}) {
     this._shouldReconnect = autoReconnect;
     this._reconnectDelayMs = reconnectDelayMs;
     return this._connect();
@@ -3776,9 +3782,9 @@ var NyaitterClient = class {
   /**
    * @param {object} options
    * @param {string} options.baseUrl - Nyaitter サーバーの URL
-   * @param {string} [options.token] - Bot トークンまたはアクセストークン
-   * @param {string} [options.extensionKey] - 拡張 API キー（`client.extensions` 用）
-   * @param {typeof fetch} [options.fetch] - カスタム fetch 関数
+   * @param {string|null} [options.token] - Bot トークンまたはアクセストークン
+   * @param {string|null} [options.extensionKey] - 拡張 API キー（`client.extensions` 用）
+   * @param {typeof fetch|null} [options.fetch] - カスタム fetch 関数
    * @param {any} [options.WebSocket] - カスタム WebSocket クラス
    */
   constructor({ baseUrl, token = null, extensionKey = null, fetch: customFetch = null, WebSocket: customWebSocket = null } = {}) {

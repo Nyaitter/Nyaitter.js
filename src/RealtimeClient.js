@@ -139,14 +139,20 @@ function normalizeSpaceEvent(data) {
 export class RealtimeClient {
   /**
    * @param {import('./NyaitterClient.js').NyaitterClient} client
+   * @param {object} [options]
+   * @param {boolean} [options.autoReconnect=true] - 切断時の自動再接続
+   * @param {number} [options.reconnectDelayMs=3000] - 再接続待機時間
    */
-  constructor(client) {
+  constructor(client, { autoReconnect = true, reconnectDelayMs = 3000 } = {}) {
     this._client = client;
     this._ws = null;
     this._listeners = new Map();
     this._pingInterval = null;
     this._reconnectTimer = null;
     this._shouldReconnect = false;
+    this._defaultAutoReconnect = autoReconnect;
+    this._defaultReconnectDelayMs = reconnectDelayMs;
+    this._reconnectDelayMs = reconnectDelayMs;
     this._callRoom = null;
     this._spaceSubscriptions = new Set();
   }
@@ -247,7 +253,7 @@ export class RealtimeClient {
    * @param {number}  [options.reconnectDelayMs=3000] - 再接続までの待機時間
    * @returns {Promise<void>} 接続完了で resolve
    */
-  connect({ autoReconnect = true, reconnectDelayMs = 3000 } = {}) {
+  connect({ autoReconnect = this._defaultAutoReconnect, reconnectDelayMs = this._defaultReconnectDelayMs } = {}) {
     this._shouldReconnect = autoReconnect;
     this._reconnectDelayMs = reconnectDelayMs;
     return this._connect();
