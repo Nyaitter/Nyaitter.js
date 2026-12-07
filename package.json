@@ -1,7 +1,7 @@
 {
   "name": "nyaitter.js",
   "version": "0.2.4",
-  "description": "Nyaitter の API を JavaScript から呼ぶクライアントライブラリ",
+  "description": "Nyaitter \u306e API \u3092 JavaScript \u304b\u3089\u547c\u3076\u30af\u30e9\u30a4\u30a2\u30f3\u30c8\u30e9\u30a4\u30d6\u30e9\u30ea",
   "license": "MIT",
   "repository": {
     "type": "git",
@@ -46,7 +46,7 @@
     "build:types": "tsc --allowJs --declaration --emitDeclarationOnly --outDir dist/types --module nodenext --moduleResolution nodenext --target es2022 src/index.js && node scripts/build-cjs-types.js",
     "build:esm": "esbuild src/index.js --bundle --format=esm --outfile=dist/index.js",
     "build:cjs": "esbuild src/index.js --bundle --format=cjs --outfile=dist/index.cjs",
-    "build:browser": "esbuild src/index.js --bundle --format=iife --global-name=Nyaitter --outfile=dist/nyaitter.js",
+    "build:browser": "esbuild src/index.js --bundle --format=iife --global-name=Nyaitter --outfile=dist/nyaitter.js --minify",
     "test": "node --test"
   },
   "devDependencies": {
