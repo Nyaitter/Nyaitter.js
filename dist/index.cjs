@@ -56,7 +56,7 @@ __export(index_exports, {
 module.exports = __toCommonJS(index_exports);
 
 // src/version.js
-var SDK_VERSION = "0.3.0";
+var SDK_VERSION = "0.3.1";
 
 // src/api/AuthAPI.js
 var AuthAPI = class {
@@ -431,6 +431,15 @@ var PostsAPI = class {
    */
   get(postId) {
     return this._client._get(`/posts/${postId}`);
+  }
+  /**
+   * 投稿の詳細閲覧を記録します。本文は返りません。
+   *
+   * @param {number} postId - 投稿 ID
+   * @returns {Promise<void>}
+   */
+  trackDetailView(postId) {
+    return this._client._post(`/posts/${postId}/detail-view`, {});
   }
   /**
    * 投稿のリプライ一覧を取得します。

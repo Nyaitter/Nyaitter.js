@@ -195,6 +195,13 @@ export declare class PostsAPI {
         post: object;
     }>;
     /**
+     * 投稿の詳細閲覧を記録します。本文は返りません。
+     *
+     * @param {number} postId - 投稿 ID
+     * @returns {Promise<void>}
+     */
+    trackDetailView(postId: number): Promise<void>;
+    /**
      * 投稿のリプライ一覧を取得します。
      *
      * @param {number} postId - 投稿 ID
