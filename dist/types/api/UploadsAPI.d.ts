@@ -13,6 +13,8 @@ export declare class UploadsAPI {
      * @param {string} [params.contentType]
      * @param {number} [params.asUserId]
      * @param {string} [params.replaceId]
+     * @param {object} [options]
+     * @param {AbortSignal} [options.signal] - 送信を中断するシグナル
      * @returns {Promise<{id: string, url: string|null, key: string, replaced?: boolean}>}
      */
     prepare({ fileName, contentType, asUserId, replaceId }?: {
@@ -20,13 +22,15 @@ export declare class UploadsAPI {
         contentType?: string;
         asUserId?: number;
         replaceId?: string;
+    }, options?: {
+        signal?: AbortSignal;
     }): Promise<{
         id: string;
         url: string | null;
         key: string;
         replaced?: boolean;
     }>;
-    uploadPartResponse(uploadId: any, file: any, { contentType, asUserId }?: {
+    uploadPartResponse(uploadId: any, file: any, { contentType, asUserId, signal }?: {
         asUserId?: null | undefined;
         contentType?: string | undefined;
     }): Promise<Response>;
@@ -38,6 +42,8 @@ export declare class UploadsAPI {
      * @param {string} params.fileName - ファイル名
      * @param {string} [params.contentType='image/png'] - MIME タイプ
      * @param {number} [params.asUserId] - インポスター代理アップロード時のユーザー ID
+     * @param {object} [options]
+     * @param {AbortSignal} [options.signal] - 送信を中断するシグナル
      * @returns {Promise<{ id: string, url: string, contentType: string, size: number }>}
      */
     upload({ file, fileName, contentType, asUserId }?: {
@@ -45,6 +51,8 @@ export declare class UploadsAPI {
         fileName: string;
         contentType?: string;
         asUserId?: number;
+    }, options?: {
+        signal?: AbortSignal;
     }): Promise<{
         id: string;
         url: string;

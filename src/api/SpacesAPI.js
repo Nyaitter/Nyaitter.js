@@ -54,6 +54,51 @@ export class SpacesAPI {
   }
 
   /**
+   * スペースへユーザーを招待します。招待は保留状態になり、相手が承諾すると参加します。
+   *
+   * @param {number|string} spaceId
+   * @param {number|string} userId - 招待するユーザーの ID
+   */
+  invite(spaceId, userId) {
+    return this._client._post(`/spaces/${encodeURIComponent(spaceId)}/invites`, { user_id: userId });
+  }
+
+  /**
+   * スペースの保留中の招待一覧を取得します。
+   *
+   * @param {number|string} spaceId
+   * @param {{limit?: number, offset?: number}} [options]
+   */
+  getInvites(spaceId, { limit = 100, offset = 0 } = {}) {
+    return this._client._get(`/spaces/${encodeURIComponent(spaceId)}/invites`, { limit, offset });
+  }
+
+  /**
+   * 保留中の招待を取り消します。
+   *
+   * @param {number|string} spaceId
+   * @param {string} inviteId
+   */
+  cancelInvite(spaceId, inviteId) {
+    return this._client._delete(`/spaces/${encodeURIComponent(spaceId)}/invites/${encodeURIComponent(inviteId)}`);
+  }
+
+  /** 自分に届いているスペース招待一覧を取得します。 */
+  getInvitesMine({ limit = 100, offset = 0 } = {}) {
+    return this._client._get('/spaces/invites/mine', { limit, offset });
+  }
+
+  /**
+   * スペース招待に応答します。
+   *
+   * @param {string} inviteId - 招待 ID
+   * @param {'accept'|'decline'} decision - 応答判定
+   */
+  respondInvite(inviteId, decision) {
+    return this._client._post(`/spaces/invites/${encodeURIComponent(inviteId)}/respond`, { decision });
+  }
+
+  /**
    * @param {number|string} spaceId
    * @param {{limit?: number, offset?: number}} [options]
    */

@@ -1,0 +1,33 @@
+name: Type check
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  typecheck:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Install dependencies
+        run: npm install --no-audit --no-fund
+
+      # 監視用。型エラーが残っている間は失敗にせず、件数だけを記録する。
+      - name: Run type check (report only)
+        run: |
+          npx tsc -p tsconfig.check.json > typecheck.log 2>&1 || true
+          count=$(grep -c "error TS" typecheck.log || true)
+          echo "Type errors: ${count}" >> "$GITHUB_STEP_SUMMARY"
+          grep "error TS" typecheck.log | grep -oE "error TS[0-9]+" | sort | uniq -c | sort -rn >> "$GITHUB_STEP_SUMMARY" || true
+          echo "::notice::Type errors: ${count} (report only)"

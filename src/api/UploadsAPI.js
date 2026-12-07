@@ -15,15 +15,17 @@ export class UploadsAPI {
    * @param {string} [params.contentType]
    * @param {number} [params.asUserId]
    * @param {string} [params.replaceId]
+   * @param {object} [options]
+   * @param {AbortSignal} [options.signal] - 送信を中断するシグナル
    * @returns {Promise<{id: string, url: string|null, key: string, replaced?: boolean}>}
    */
-  prepare({ fileName, contentType, asUserId, replaceId } = {}) {
+  prepare({ fileName, contentType, asUserId, replaceId } = {}, options) {
     return this._client._post('/uploads/prepare', {
       fileName, contentType, as_user_id: asUserId, replaceId,
-    });
+    }, undefined, options);
   }
 
-  uploadPartResponse(uploadId, file, { contentType = 'application/octet-stream', asUserId = null } = {}) {
+  uploadPartResponse(uploadId, file, { contentType = 'application/octet-stream', asUserId = null, signal } = {}) {
     return this._client.requestResponse(`/uploads/${encodeURIComponent(uploadId)}`, {
       method: 'PUT',
       headers: {
@@ -31,6 +33,7 @@ export class UploadsAPI {
         ...(Number.isInteger(asUserId) && asUserId > 0 ? { 'X-As-User-Id': String(asUserId) } : {}),
       },
       body: file,
+      signal,
     });
   }
 
@@ -42,9 +45,11 @@ export class UploadsAPI {
    * @param {string} params.fileName - ファイル名
    * @param {string} [params.contentType='image/png'] - MIME タイプ
    * @param {number} [params.asUserId] - インポスター代理アップロード時のユーザー ID
+   * @param {object} [options]
+   * @param {AbortSignal} [options.signal] - 送信を中断するシグナル
    * @returns {Promise<{ id: string, url: string, contentType: string, size: number }>}
    */
-  async upload({ file, fileName, contentType = 'image/png', asUserId } = {}) {
+  async upload({ file, fileName, contentType = 'image/png', asUserId } = {}, options) {
     let base64String = '';
 
     if (typeof file === 'string') {
@@ -95,7 +100,7 @@ export class UploadsAPI {
       fileName,
       contentType,
       as_user_id: asUserId,
-    });
+    }, undefined, options);
   }
 
   /**

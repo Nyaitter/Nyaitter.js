@@ -56,7 +56,7 @@ __export(index_exports, {
 module.exports = __toCommonJS(index_exports);
 
 // src/version.js
-var SDK_VERSION = "0.3.2";
+var SDK_VERSION = "0.3.3";
 
 // src/api/AuthAPI.js
 var AuthAPI = class {
@@ -515,6 +515,8 @@ var PostsAPI = class {
    * @param {number} [params.postAsUserId] - インポスター等の代理投稿ユーザーID
    * @param {string|null} [params.scheduledAt] - 投稿日時
    * @param {string} [params.clientNonce] - 投稿の重複防止キー。省略時は自動生成します
+   * @param {object} [options]
+   * @param {AbortSignal} [options.signal] - 送信を中断するシグナル
    * @returns {Promise<{ success: boolean, queued: boolean, action_id?: string }>}
    *
    * @example
@@ -536,7 +538,7 @@ var PostsAPI = class {
     postAsUserId,
     scheduledAt,
     clientNonce
-  } = {}) {
+  } = {}, options) {
     const nonce = clientNonce || (typeof crypto !== "undefined" && typeof crypto.randomUUID === "function" ? crypto.randomUUID() : `${Date.now()}-${Math.random().toString(36).slice(2, 9)}`);
     return this._client._post("/posts", {
       content,
@@ -553,7 +555,7 @@ var PostsAPI = class {
       post_as_user_id: postAsUserId,
       scheduled_at: scheduledAt,
       client_nonce: nonce
-    });
+    }, void 0, options);
   }
   /**
    * 投稿を編集・更新します。
@@ -1584,6 +1586,46 @@ var SpacesAPI = class {
     return this._client._post(`/spaces/${encodeURIComponent(spaceId)}/leave`, {});
   }
   /**
+   * スペースへユーザーを招待します。招待は保留状態になり、相手が承諾すると参加します。
+   *
+   * @param {number|string} spaceId
+   * @param {number|string} userId - 招待するユーザーの ID
+   */
+  invite(spaceId, userId) {
+    return this._client._post(`/spaces/${encodeURIComponent(spaceId)}/invites`, { user_id: userId });
+  }
+  /**
+   * スペースの保留中の招待一覧を取得します。
+   *
+   * @param {number|string} spaceId
+   * @param {{limit?: number, offset?: number}} [options]
+   */
+  getInvites(spaceId, { limit = 100, offset = 0 } = {}) {
+    return this._client._get(`/spaces/${encodeURIComponent(spaceId)}/invites`, { limit, offset });
+  }
+  /**
+   * 保留中の招待を取り消します。
+   *
+   * @param {number|string} spaceId
+   * @param {string} inviteId
+   */
+  cancelInvite(spaceId, inviteId) {
+    return this._client._delete(`/spaces/${encodeURIComponent(spaceId)}/invites/${encodeURIComponent(inviteId)}`);
+  }
+  /** 自分に届いているスペース招待一覧を取得します。 */
+  getInvitesMine({ limit = 100, offset = 0 } = {}) {
+    return this._client._get("/spaces/invites/mine", { limit, offset });
+  }
+  /**
+   * スペース招待に応答します。
+   *
+   * @param {string} inviteId - 招待 ID
+   * @param {'accept'|'decline'} decision - 応答判定
+   */
+  respondInvite(inviteId, decision) {
+    return this._client._post(`/spaces/invites/${encodeURIComponent(inviteId)}/respond`, { decision });
+  }
+  /**
    * @param {number|string} spaceId
    * @param {{limit?: number, offset?: number}} [options]
    */
@@ -2204,24 +2246,27 @@ var UploadsAPI = class {
    * @param {string} [params.contentType]
    * @param {number} [params.asUserId]
    * @param {string} [params.replaceId]
+   * @param {object} [options]
+   * @param {AbortSignal} [options.signal] - 送信を中断するシグナル
    * @returns {Promise<{id: string, url: string|null, key: string, replaced?: boolean}>}
    */
-  prepare({ fileName, contentType, asUserId, replaceId } = {}) {
+  prepare({ fileName, contentType, asUserId, replaceId } = {}, options) {
     return this._client._post("/uploads/prepare", {
       fileName,
       contentType,
       as_user_id: asUserId,
       replaceId
-    });
+    }, void 0, options);
   }
-  uploadPartResponse(uploadId, file, { contentType = "application/octet-stream", asUserId = null } = {}) {
+  uploadPartResponse(uploadId, file, { contentType = "application/octet-stream", asUserId = null, signal } = {}) {
     return this._client.requestResponse(`/uploads/${encodeURIComponent(uploadId)}`, {
       method: "PUT",
       headers: {
         "Content-Type": contentType,
         ...Number.isInteger(asUserId) && asUserId > 0 ? { "X-As-User-Id": String(asUserId) } : {}
       },
-      body: file
+      body: file,
+      signal
     });
   }
   /**
@@ -2232,9 +2277,11 @@ var UploadsAPI = class {
    * @param {string} params.fileName - ファイル名
    * @param {string} [params.contentType='image/png'] - MIME タイプ
    * @param {number} [params.asUserId] - インポスター代理アップロード時のユーザー ID
+   * @param {object} [options]
+   * @param {AbortSignal} [options.signal] - 送信を中断するシグナル
    * @returns {Promise<{ id: string, url: string, contentType: string, size: number }>}
    */
-  async upload({ file, fileName, contentType = "image/png", asUserId } = {}) {
+  async upload({ file, fileName, contentType = "image/png", asUserId } = {}, options) {
     let base64String = "";
     if (typeof file === "string") {
       base64String = file.replace(/^data:[^;]+;base64,/, "").trim();
@@ -2283,7 +2330,7 @@ var UploadsAPI = class {
       fileName,
       contentType,
       as_user_id: asUserId
-    });
+    }, void 0, options);
   }
   /**
    * 自分のストレージ使用状況とファイル一覧を取得します。

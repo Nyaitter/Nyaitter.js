@@ -296,6 +296,8 @@ export declare class PostsAPI {
      * @param {number} [params.postAsUserId] - インポスター等の代理投稿ユーザーID
      * @param {string|null} [params.scheduledAt] - 投稿日時
      * @param {string} [params.clientNonce] - 投稿の重複防止キー。省略時は自動生成します
+     * @param {object} [options]
+     * @param {AbortSignal} [options.signal] - 送信を中断するシグナル
      * @returns {Promise<{ success: boolean, queued: boolean, action_id?: string }>}
      *
      * @example
@@ -317,6 +319,8 @@ export declare class PostsAPI {
         postAsUserId?: number;
         scheduledAt?: string | null;
         clientNonce?: string;
+    }, options?: {
+        signal?: AbortSignal;
     }): Promise<{
         success: boolean;
         queued: boolean;

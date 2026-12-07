@@ -46,6 +46,42 @@ export declare class SpacesAPI {
     /** @param {number|string} spaceId */
     leave(spaceId: number | string): Promise<any>;
     /**
+     * スペースへユーザーを招待します。招待は保留状態になり、相手が承諾すると参加します。
+     *
+     * @param {number|string} spaceId
+     * @param {number|string} userId - 招待するユーザーの ID
+     */
+    invite(spaceId: number | string, userId: number | string): Promise<any>;
+    /**
+     * スペースの保留中の招待一覧を取得します。
+     *
+     * @param {number|string} spaceId
+     * @param {{limit?: number, offset?: number}} [options]
+     */
+    getInvites(spaceId: number | string, { limit, offset }?: {
+        limit?: number;
+        offset?: number;
+    }): Promise<any>;
+    /**
+     * 保留中の招待を取り消します。
+     *
+     * @param {number|string} spaceId
+     * @param {string} inviteId
+     */
+    cancelInvite(spaceId: number | string, inviteId: string): Promise<any>;
+    /** 自分に届いているスペース招待一覧を取得します。 */
+    getInvitesMine({ limit, offset }?: {
+        limit?: number | undefined;
+        offset?: number | undefined;
+    }): Promise<any>;
+    /**
+     * スペース招待に応答します。
+     *
+     * @param {string} inviteId - 招待 ID
+     * @param {'accept'|'decline'} decision - 応答判定
+     */
+    respondInvite(inviteId: string, decision: 'accept' | 'decline'): Promise<any>;
+    /**
      * @param {number|string} spaceId
      * @param {{limit?: number, offset?: number}} [options]
      */
