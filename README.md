@@ -221,17 +221,6 @@ await client.users.updateProfile({
 | `getMembers(id)` / `updateMember(...)` / `banMember(...)` / `unbanMember(...)` | メンバー管理 |
 | `getIconUrl(group)` | グループアイコンの URL |
 
-### スペース `client.spaces`
-
-| メソッド | できること |
-|---|---|
-| `list()` / `getMine()` / `get(id)` | 公開・参加中のスペースと詳細を取得 |
-| `create(...)` / `update(id, ...)` / `delete(id)` | 作成・更新・削除 |
-| `join(id)` / `leave(id)` / `getMembers(id)` | 参加・退出・メンバー取得 |
-| `getChannels(id)` / `createChannel(...)` / `updateChannel(...)` / `deleteChannel(...)` | チャンネル管理 |
-| `getMessages(...)` / `sendMessage(...)` / `deleteMessage(...)` | メッセージ取得・送信・削除 |
-| `getIceServers()` | 音声通話の接続設定 |
-
 ### ステージ・通話 `client.calls`
 
 音声・映像は `client.realtime()` の `call:*` メッセージ（WebRTC シグナリング）でやり取りします。

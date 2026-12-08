@@ -19,7 +19,6 @@ import { PollsAPI } from './api/PollsAPI.js';
 import { UsersAPI } from './api/UsersAPI.js';
 import { DmAPI } from './api/DmAPI.js';
 import { CallsAPI } from './api/CallsAPI.js';
-import { SpacesAPI } from './api/SpacesAPI.js';
 import { ConnectAPI } from './api/ConnectAPI.js';
 import { NotificationsAPI } from './api/NotificationsAPI.js';
 import { GroupsAPI } from './api/GroupsAPI.js';
@@ -53,7 +52,6 @@ export declare class NyaitterClient {
     users: UsersAPI;
     dm: DmAPI;
     calls: CallsAPI;
-    spaces: SpacesAPI;
     connect: ConnectAPI;
     notifications: NotificationsAPI;
     groups: GroupsAPI;
