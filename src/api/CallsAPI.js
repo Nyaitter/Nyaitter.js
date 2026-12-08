@@ -114,6 +114,52 @@ export class CallsAPI {
   }
 
   /**
+   * ステージへの参加状態を取得します。
+   * 戻り値の `space.membership` に自分の参加状態が入ります（未参加のときは含まれません）。
+   *
+   * @param {string} id - ステージ ID
+   * @returns {Promise<{ space: object, channels: object[] }>}
+   *
+   * @example
+   * const { space } = await client.calls.getStageMembership(stage.id);
+   */
+  getStageMembership(id, options) {
+    return this._client._get(`/spaces/${encodeURIComponent(id)}`, undefined, options);
+  }
+
+  /**
+   * ステージの公開範囲を変更します（ホストのみ）。
+   *
+   * @param {string} id - ステージ ID
+   * @param {object} [params]
+   * @param {'public'|'group'|'private'} [params.visibility] - 公開範囲
+   * @param {string|number} [params.groupId] - `visibility` が `'group'` のときの対象グループ ID
+   * @returns {Promise<{ space: object }>}
+   *
+   * @example
+   * await client.calls.updateStageVisibility(stage.id, { visibility: 'public' });
+   */
+  updateStageVisibility(id, { visibility, groupId } = {}, options) {
+    return this._client._patch(`/spaces/${encodeURIComponent(id)}`, {
+      visibility,
+      group_id: groupId,
+    }, undefined, options);
+  }
+
+  /**
+   * ステージから退出します。
+   *
+   * @param {string} id - ステージ ID
+   * @returns {Promise<{ removed: boolean }>}
+   *
+   * @example
+   * await client.calls.leaveStage(stage.id);
+   */
+  leaveStage(id) {
+    return this._client._post(`/spaces/${encodeURIComponent(id)}/leave`, {});
+  }
+
+  /**
    * 未ログインのゲストとしてステージに参加するためのセッションを発行します。
    * 実際の制御は `client.realtime()` の `call:*` メッセージで行います。
    *
