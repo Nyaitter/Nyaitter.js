@@ -1107,6 +1107,41 @@ var UsersAPI = class {
     return this.toggleBlock(userId);
   }
   /**
+   * ユーザーのミュート状態を切り替えます（ミュート/ミュート解除）。
+   *
+   * @param {number} userId - ミュート切り替えするユーザー ID
+   * @returns {Promise<{ success: boolean, muted: boolean, mute: number[], user_id: number }>}
+   */
+  toggleMute(userId) {
+    return this._client._post(`/users/${encodeURIComponent(userId)}/mute`, {});
+  }
+  /**
+   * ユーザーをミュートします。
+   *
+   * @param {number} userId - ミュートするユーザー ID
+   * @returns {Promise<{ success: boolean, muted: boolean, mute: number[], user_id: number }>}
+   */
+  mute(userId) {
+    return this.toggleMute(userId);
+  }
+  /**
+   * ユーザーのミュートを解除します。
+   *
+   * @param {number} userId - ミュートを解除するユーザー ID
+   * @returns {Promise<{ success: boolean, muted: boolean, mute: number[], user_id: number }>}
+   */
+  unmute(userId) {
+    return this.toggleMute(userId);
+  }
+  /**
+   * ミュート中のユーザーの一覧を取得します。
+   *
+   * @returns {Promise<{ mutes: import('../models.js').User[] }>}
+   */
+  getMutes() {
+    return this._client._get("/users/me/mutes");
+  }
+  /**
    * 自分のプロフィールや設定を更新します。
    *
    * @param {object} params

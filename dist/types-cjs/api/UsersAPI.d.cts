@@ -354,6 +354,50 @@ export declare class UsersAPI {
         user_id: number;
     }>;
     /**
+     * ユーザーのミュート状態を切り替えます（ミュート/ミュート解除）。
+     *
+     * @param {number} userId - ミュート切り替えするユーザー ID
+     * @returns {Promise<{ success: boolean, muted: boolean, mute: number[], user_id: number }>}
+     */
+    toggleMute(userId: number): Promise<{
+        success: boolean;
+        muted: boolean;
+        mute: number[];
+        user_id: number;
+    }>;
+    /**
+     * ユーザーをミュートします。
+     *
+     * @param {number} userId - ミュートするユーザー ID
+     * @returns {Promise<{ success: boolean, muted: boolean, mute: number[], user_id: number }>}
+     */
+    mute(userId: number): Promise<{
+        success: boolean;
+        muted: boolean;
+        mute: number[];
+        user_id: number;
+    }>;
+    /**
+     * ユーザーのミュートを解除します。
+     *
+     * @param {number} userId - ミュートを解除するユーザー ID
+     * @returns {Promise<{ success: boolean, muted: boolean, mute: number[], user_id: number }>}
+     */
+    unmute(userId: number): Promise<{
+        success: boolean;
+        muted: boolean;
+        mute: number[];
+        user_id: number;
+    }>;
+    /**
+     * ミュート中のユーザーの一覧を取得します。
+     *
+     * @returns {Promise<{ mutes: import('../models.cjs').User[] }>}
+     */
+    getMutes(): Promise<{
+        mutes: import('../models.cjs').User[];
+    }>;
+    /**
      * 自分のプロフィールや設定を更新します。
      *
      * @param {object} params

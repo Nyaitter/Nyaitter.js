@@ -144,7 +144,7 @@ const { user } = await serverClient.extensions.getUserInfo({ accessToken: access
 | `getBatch(ids)` / `getUsers(ids)` / `getCounts(id)` | 複数取得、件数取得 |
 | `getPosts(id, { mode })` / `getLikes(id)` / `getStars(id)` / `getMedia(id)` | ユーザーごとの投稿一覧（返信は `mode: 'replies'`） |
 | `getFollowers(id)` / `getFollowing(id)` / `getPinnedPosts(id)` | フォロワー、固定投稿 |
-| `follow(id)` / `unfollow(id)` / `toggleBlock(id)` / `block(id)` / `unblock(id)` | フォロー、ブロック |
+| `follow(id)` / `unfollow(id)` / `toggleBlock(id)` / `block(id)` / `unblock(id)` / `toggleMute(id)` / `mute(id)` / `unmute(id)` / `getMutes()` | フォロー、ブロック、ミュート |
 | `updateProfile({ name, me, ... })` | プロフィール更新 |
 | `getLogs(id)` / `isLocked(id)` / `getRecommended()` | その他の取得 |
 

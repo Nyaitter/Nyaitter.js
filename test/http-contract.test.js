@@ -49,12 +49,26 @@ test('recommended endpoint does not send ignored pagination; removed legacy APIs
   for (const method of ['list', 'get', 'update']) {
     assert.equal(typeof client.verification[method], 'undefined', `client.verification.${method} must not exist`);
   }
-  for (const method of ['getReplies', 'pinPost', 'unpinPost', 'getBlocks', 'getMutes', 'mute', 'unmute']) {
+  for (const method of ['getReplies', 'pinPost', 'unpinPost', 'getBlocks']) {
     assert.equal(typeof client.users[method], 'undefined', `client.users.${method} must not exist`);
   }
   for (const method of ['getByTag', 'getLiked', 'getStarred', 'getReactions', 'markAsRead']) {
     assert.equal(typeof client.posts[method], 'undefined', `client.posts.${method} must not exist`);
   }
+});
+
+test('mute helpers use Server paths', async () => {
+  const { client, calls } = mockClient();
+  await client.users.toggleMute(7);
+  await client.users.mute(8);
+  await client.users.unmute(9);
+  await client.users.getMutes();
+  assert.deepEqual(calls.map(({ method, path, body }) => [method, path, body]), [
+    ['POST', '/server/users/7/mute', {}],
+    ['POST', '/server/users/8/mute', {}],
+    ['POST', '/server/users/9/mute', {}],
+    ['GET', '/server/users/me/mutes', undefined],
+  ]);
 });
 
 test('profile update preserves both bio aliases and their explicitly supplied falsy values', async () => {
