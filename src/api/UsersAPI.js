@@ -443,6 +443,15 @@ export class UsersAPI {
   }
 
   /**
+   * ブロック中のユーザーの一覧を取得します。
+   *
+   * @returns {Promise<{ blocks: import('../models.js').User[] }>}
+   */
+  getBlocks() {
+    return this._client._get('/users/me/blocks');
+  }
+
+  /**
    * 自分のプロフィールや設定を更新します。
    *
    * @param {object} params

@@ -398,6 +398,14 @@ export declare class UsersAPI {
         mutes: import('../models.cjs').User[];
     }>;
     /**
+     * ブロック中のユーザーの一覧を取得します。
+     *
+     * @returns {Promise<{ blocks: import('../models.cjs').User[] }>}
+     */
+    getBlocks(): Promise<{
+        blocks: import('../models.cjs').User[];
+    }>;
+    /**
      * 自分のプロフィールや設定を更新します。
      *
      * @param {object} params
