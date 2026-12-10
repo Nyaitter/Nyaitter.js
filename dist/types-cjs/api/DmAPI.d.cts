@@ -55,6 +55,42 @@ export declare class DmAPI {
     getKeys(userIds: any): Promise<any>;
     /** 自分の DM 公開鍵を登録します。 */
     setKey(publicKey: any): Promise<any>;
+    /** 自分の包んだ秘密鍵を取得します。 */
+    getKeyMaterial(): Promise<any>;
+    /**
+     * キーコードを初めて設定します。
+     *
+     * @param {object} material - 公開鍵と、キーコードで包んだ秘密鍵まわり
+     */
+    setupKey(material: object): Promise<any>;
+    /** キーコード証明用のチャレンジを取得します。 */
+    getKeyChallenge(): Promise<any>;
+    /** キーコード設定用のチャレンジの正解を受け取ります。 */
+    issueKeyAnswer(): Promise<any>;
+    /** 開けたチャレンジの正解を送り、キーコードを証明します。 */
+    proveKey(answer: any): Promise<any>;
+    /** 新しい正解を包んだチャレンジへ差し替えます。 */
+    rotateKeyChallenge(challenge: any): Promise<any>;
+    /** キーコードを変更します。 */
+    changeKey(material: any): Promise<any>;
+    /** キーコードと鍵をリセットします。 */
+    resetKey(material: any): Promise<any>;
+    /** 会話鍵の版と、自分の分の状態を取得します。 */
+    getConversationKeys(dmId: any): Promise<any>;
+    /** 指定した版の、自分の分の会話鍵を取得します。 */
+    getConversationKey(dmId: any, version: any): Promise<any>;
+    /**
+     * 会話鍵を保存します。新しい版の作成と、既存の版への追加の両方に使います。
+     *
+     * @param {string} dmId - DM グループ ID
+     * @param {object} params
+     * @param {number} params.version - 鍵の版
+     * @param {Array<object>} params.entries - メンバーごとに包んだ会話鍵
+     */
+    setConversationKeys(dmId: string, { version, entries }?: {
+        version: number;
+        entries: Array<object>;
+    }): Promise<any>;
     /** DM を削除します。 */
     delete(dmId: any): Promise<any>;
     /** DM の招待を受諾します。 */

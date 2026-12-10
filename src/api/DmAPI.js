@@ -60,6 +60,72 @@ export class DmAPI {
     return this._client._post('/dm/keys', { public_key: publicKey });
   }
 
+  /** 自分の包んだ秘密鍵を取得します。 */
+  getKeyMaterial() {
+    return this._client._get('/dm/keys/material');
+  }
+
+  /**
+   * キーコードを初めて設定します。
+   *
+   * @param {object} material - 公開鍵と、キーコードで包んだ秘密鍵まわり
+   */
+  setupKey(material) {
+    return this._client._post('/dm/keys/setup', material);
+  }
+
+  /** キーコード証明用のチャレンジを取得します。 */
+  getKeyChallenge() {
+    return this._client._get('/dm/keys/challenge');
+  }
+
+  /** キーコード設定用のチャレンジの正解を受け取ります。 */
+  issueKeyAnswer() {
+    return this._client._post('/dm/keys/challenge/answer');
+  }
+
+  /** 開けたチャレンジの正解を送り、キーコードを証明します。 */
+  proveKey(answer) {
+    return this._client._post('/dm/keys/prove', { answer });
+  }
+
+  /** 新しい正解を包んだチャレンジへ差し替えます。 */
+  rotateKeyChallenge(challenge) {
+    return this._client._post('/dm/keys/challenge', { challenge });
+  }
+
+  /** キーコードを変更します。 */
+  changeKey(material) {
+    return this._client._post('/dm/keys/change', material);
+  }
+
+  /** キーコードと鍵をリセットします。 */
+  resetKey(material) {
+    return this._client._post('/dm/keys/reset', material);
+  }
+
+  /** 会話鍵の版と、自分の分の状態を取得します。 */
+  getConversationKeys(dmId) {
+    return this._client._get(`/dm/${encodeURIComponent(dmId)}/keys`);
+  }
+
+  /** 指定した版の、自分の分の会話鍵を取得します。 */
+  getConversationKey(dmId, version) {
+    return this._client._get(`/dm/${encodeURIComponent(dmId)}/keys/${encodeURIComponent(version)}`);
+  }
+
+  /**
+   * 会話鍵を保存します。新しい版の作成と、既存の版への追加の両方に使います。
+   *
+   * @param {string} dmId - DM グループ ID
+   * @param {object} params
+   * @param {number} params.version - 鍵の版
+   * @param {Array<object>} params.entries - メンバーごとに包んだ会話鍵
+   */
+  setConversationKeys(dmId, { version, entries } = {}) {
+    return this._client._post(`/dm/${encodeURIComponent(dmId)}/keys`, { version, entries });
+  }
+
   /** DM を削除します。 */
   delete(dmId) {
     return this._client._delete(`/dm/${encodeURIComponent(dmId)}`);

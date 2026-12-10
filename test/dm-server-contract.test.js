@@ -28,6 +28,17 @@ test('DM SDK maps every currently registered Server route to its method, path, q
   await client.dm.find(7);
   await client.dm.getKeys([7, 8]);
   await client.dm.setKey('public-key-12345');
+  await client.dm.getKeyMaterial();
+  await client.dm.setupKey({ public_key: 'pk', wrapped_private_key: 'wk', salt: 'sa', kdf_params: { algorithm: 'PBKDF2-HMAC-SHA256', iterations: 1000000 } });
+  await client.dm.getKeyChallenge();
+  await client.dm.issueKeyAnswer();
+  await client.dm.proveKey('ans');
+  await client.dm.rotateKeyChallenge('ch');
+  await client.dm.changeKey({ wrapped_private_key: 'wk2', salt: 'sa2', kdf_params: { algorithm: 'PBKDF2-HMAC-SHA256', iterations: 1000000 } });
+  await client.dm.resetKey({ public_key: 'pk2', wrapped_private_key: 'wk3', salt: 'sa3', kdf_params: { algorithm: 'PBKDF2-HMAC-SHA256', iterations: 1000000 } });
+  await client.dm.getConversationKeys('dm/1');
+  await client.dm.getConversationKey('dm/1', 2);
+  await client.dm.setConversationKeys('dm/1', { version: 2, entries: [{ user_id: 7, wrapped_key: 'wk', wrapper_public_key: 'pk', recipient_public_key: 'rk' }] });
   await client.dm.create({ members: [7, 8], title: 'room' });
   await client.dm.get('dm/1', { limit: 12, offset: 4, markRead: true });
   await client.dm.updateRoom('dm/1', { title: 'renamed', members: [7, 8], hostId: 7, post: [{ id: 3 }] });
@@ -43,6 +54,11 @@ test('DM SDK maps every currently registered Server route to its method, path, q
   assert.deepEqual(calls.map(({ method, path }) => [method, path]), [
     ['GET', '/server/dm'], ['GET', '/server/dm/unread'], ['GET', '/server/dm/unread-counts'],
     ['GET', '/server/dm/find'], ['GET', '/server/dm/keys'], ['POST', '/server/dm/keys'],
+    ['GET', '/server/dm/keys/material'], ['POST', '/server/dm/keys/setup'], ['GET', '/server/dm/keys/challenge'],
+    ['POST', '/server/dm/keys/challenge/answer'], ['POST', '/server/dm/keys/prove'],
+    ['POST', '/server/dm/keys/challenge'], ['POST', '/server/dm/keys/change'],
+    ['POST', '/server/dm/keys/reset'], ['GET', '/server/dm/dm%2F1/keys'],
+    ['GET', '/server/dm/dm%2F1/keys/2'], ['POST', '/server/dm/dm%2F1/keys'],
     ['POST', '/server/dm'], ['GET', '/server/dm/dm%2F1'], ['PUT', '/server/dm/dm%2F1'],
     ['DELETE', '/server/dm/dm%2F1'], ['PATCH', '/server/dm/dm%2F1/messages/m%2F2'], ['DELETE', '/server/dm/dm%2F1/messages/m%2F2'],
     ['POST', '/server/dm/dm%2F1/messages'], ['POST', '/server/dm/dm%2F1/accept'],
@@ -50,11 +66,18 @@ test('DM SDK maps every currently registered Server route to its method, path, q
     ['POST', '/server/dm/dm%2F1/leave'],
   ]);
   assert.deepEqual(calls.map(({ query }) => query), [
-    { limit: '50', offset: '0' }, {}, {}, { user_id: '7' }, { user_ids: '7,8' }, {}, {},
+    { limit: '50', offset: '0' }, {}, {}, { user_id: '7' }, { user_ids: '7,8' }, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {},
     { mark_read: '1' }, {}, {}, {}, {}, {}, {}, {}, {}, {},
   ]);
   assert.deepEqual(calls.map(({ body }) => body), [
     undefined, undefined, undefined, undefined, undefined, { public_key: 'public-key-12345' },
+    undefined,
+    { public_key: 'pk', wrapped_private_key: 'wk', salt: 'sa', kdf_params: { algorithm: 'PBKDF2-HMAC-SHA256', iterations: 1000000 } },
+    undefined, undefined, { answer: 'ans' }, { challenge: 'ch' },
+    { wrapped_private_key: 'wk2', salt: 'sa2', kdf_params: { algorithm: 'PBKDF2-HMAC-SHA256', iterations: 1000000 } },
+    { public_key: 'pk2', wrapped_private_key: 'wk3', salt: 'sa3', kdf_params: { algorithm: 'PBKDF2-HMAC-SHA256', iterations: 1000000 } },
+    undefined, undefined,
+    { version: 2, entries: [{ user_id: 7, wrapped_key: 'wk', wrapper_public_key: 'pk', recipient_public_key: 'rk' }] },
     { member: [7, 8], title: 'room' }, undefined,
     { title: 'renamed', member: [7, 8], host_id: 7, post: [{ id: 3 }] }, undefined,
     { content: 'edited' }, undefined, { message: { content: 'hello' } }, {}, {}, {}, {},
