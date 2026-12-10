@@ -1,6 +1,6 @@
 {
   "name": "nyaitter.js",
-  "version": "0.3.6",
+  "version": "0.3.7",
   "description": "Nyaitter の API を JavaScript から呼ぶクライアントライブラリ",
   "license": "MIT",
   "repository": {

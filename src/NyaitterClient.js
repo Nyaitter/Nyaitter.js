@@ -261,7 +261,8 @@ export class NyaitterClient {
       headers: reqHeaders,
       credentials: 'include',
       signal,
-      cache,
+      // API 応答は状態で変わるため、HTTP キャッシュを使わない。
+      cache: cache ?? 'no-store',
     };
 
     if (body !== undefined) {

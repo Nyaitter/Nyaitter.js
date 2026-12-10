@@ -101,6 +101,7 @@ test('request options thread signal and cache to fetch', async () => {
   await client.notifications.list({ limit: 5, offset: 10 }, { signal: controller.signal });
   await client.auth.getMe({ cache: 'no-store' });
   assert.equal(seen[0].signal, controller.signal);
+  assert.equal(seen[0].cache, 'no-store');
   assert.equal(seen[1].cache, 'no-store');
 });
 

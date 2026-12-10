@@ -3969,7 +3969,8 @@ var NyaitterClient = class {
       headers: reqHeaders,
       credentials: "include",
       signal,
-      cache
+      // API 応答は状態で変わるため、HTTP キャッシュを使わない。
+      cache: cache ?? "no-store"
     };
     if (body !== void 0) {
       fetchOptions.body = typeof body === "string" || isBinary ? body : JSON.stringify(body);
