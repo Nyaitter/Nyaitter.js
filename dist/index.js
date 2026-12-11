@@ -1,5 +1,5 @@
 // src/version.js
-var SDK_VERSION = "0.3.10";
+var SDK_VERSION = "0.3.11";
 
 // src/api/AuthAPI.js
 var AuthAPI = class {
@@ -1423,11 +1423,15 @@ var DmAPI = class {
    * @param {string} dmId - DM グループ ID
    * @param {string|number} messageId - メッセージ ID
    * @param {object} params
-   * @param {string} params.content - 編集後のメッセージ本文
+   * @param {string} [params.content] - 編集後のメッセージ本文
+   * @param {object} [params.e2e] - 暗号化メッセージの編集後の封筒
    * @returns {Promise<{ success: boolean, message: object }>}
    */
-  editMessage(dmId, messageId, { content } = {}) {
-    return this._client._patch(`/dm/${encodeURIComponent(dmId)}/messages/${encodeURIComponent(messageId)}`, { content });
+  editMessage(dmId, messageId, { content, e2e } = {}) {
+    return this._client._patch(`/dm/${encodeURIComponent(dmId)}/messages/${encodeURIComponent(messageId)}`, {
+      ...content === void 0 ? {} : { content },
+      ...e2e === void 0 ? {} : { e2e }
+    });
   }
   /**
    * 自分の送信済みメッセージを削除します。

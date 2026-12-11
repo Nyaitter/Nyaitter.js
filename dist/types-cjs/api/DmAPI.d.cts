@@ -219,11 +219,13 @@ export declare class DmAPI {
      * @param {string} dmId - DM グループ ID
      * @param {string|number} messageId - メッセージ ID
      * @param {object} params
-     * @param {string} params.content - 編集後のメッセージ本文
+     * @param {string} [params.content] - 編集後のメッセージ本文
+     * @param {object} [params.e2e] - 暗号化メッセージの編集後の封筒
      * @returns {Promise<{ success: boolean, message: object }>}
      */
-    editMessage(dmId: string, messageId: string | number, { content }?: {
-        content: string;
+    editMessage(dmId: string, messageId: string | number, { content, e2e }?: {
+        content?: string;
+        e2e?: object;
     }): Promise<{
         success: boolean;
         message: object;

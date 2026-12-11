@@ -244,11 +244,15 @@ export class DmAPI {
    * @param {string} dmId - DM グループ ID
    * @param {string|number} messageId - メッセージ ID
    * @param {object} params
-   * @param {string} params.content - 編集後のメッセージ本文
+   * @param {string} [params.content] - 編集後のメッセージ本文
+   * @param {object} [params.e2e] - 暗号化メッセージの編集後の封筒
    * @returns {Promise<{ success: boolean, message: object }>}
    */
-  editMessage(dmId, messageId, { content } = {}) {
-    return this._client._patch(`/dm/${encodeURIComponent(dmId)}/messages/${encodeURIComponent(messageId)}`, { content });
+  editMessage(dmId, messageId, { content, e2e } = {}) {
+    return this._client._patch(`/dm/${encodeURIComponent(dmId)}/messages/${encodeURIComponent(messageId)}`, {
+      ...(content === undefined ? {} : { content }),
+      ...(e2e === undefined ? {} : { e2e }),
+    });
   }
 
   /**
