@@ -441,4 +441,31 @@ export declare class UsersAPI {
     }): Promise<{
         logs: object[];
     }>;
+    /**
+     * 複数ユーザーのアクティブステータスをまとめて取得します。
+     * @param {number[]} userIds - ユーザー ID の一覧
+     * @returns {Promise<{ presence: Record<string, { state: string, text?: string }|null> }>}
+     */
+    getPresence(userIds: number[]): Promise<{
+        presence: Record<string, {
+            state: string;
+            text?: string;
+        } | null>;
+    }>;
+    /**
+     * ユーザーが参加しているグループ一覧を取得します。
+     * @param {number} userId - ユーザー ID
+     * @param {object} [params]
+     * @param {number} [params.limit] - 取得件数
+     * @param {number} [params.offset] - 取得開始位置
+     * @returns {Promise<{ groups: object[], total: number, has_more: boolean }>}
+     */
+    getGroups(userId: number, { limit, offset }?: {
+        limit?: number;
+        offset?: number;
+    }): Promise<{
+        groups: object[];
+        total: number;
+        has_more: boolean;
+    }>;
 }

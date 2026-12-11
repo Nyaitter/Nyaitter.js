@@ -68,7 +68,7 @@ export declare class GroupsAPI {
      *
      * @returns {Promise<{ invites: Array<{ id: string, group_id: string, inviter_id: number, invitee_id: number, status: string, group: object|null }> }>}
      */
-    getInvitesMine(): Promise<{
+    getInvitesMine({ limit, offset }?: {}): Promise<{
         invites: Array<{
             id: string;
             group_id: string;
@@ -213,7 +213,7 @@ export declare class GroupsAPI {
      * @param {{status?: string}} [params]
      * @returns {Promise<{ requests: object[] }>}
      */
-    getJoinRequests(groupId: string, { status }?: {
+    getJoinRequests(groupId: string, { status, limit, offset }?: {
         status?: string;
     }): Promise<{
         requests: object[];

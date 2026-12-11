@@ -67,7 +67,7 @@ test('DM SDK maps every currently registered Server route to its method, path, q
   ]);
   assert.deepEqual(calls.map(({ query }) => query), [
     { limit: '50', offset: '0' }, {}, {}, { user_id: '7' }, { user_ids: '7,8' }, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {},
-    { mark_read: '1' }, {}, {}, {}, {}, {}, {}, {}, {}, {},
+    { limit: '12', mark_read: '1' }, {}, {}, {}, {}, {}, {}, {}, {}, {},
   ]);
   assert.deepEqual(calls.map(({ body }) => body), [
     undefined, undefined, undefined, undefined, undefined, { public_key: 'public-key-12345' },

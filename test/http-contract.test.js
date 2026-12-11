@@ -49,7 +49,7 @@ test('recommended endpoint does not send ignored pagination; removed legacy APIs
   for (const method of ['list', 'get', 'update']) {
     assert.equal(typeof client.verification[method], 'undefined', `client.verification.${method} must not exist`);
   }
-  for (const method of ['getReplies', 'pinPost', 'unpinPost', 'getBlocks']) {
+  for (const method of ['getReplies', 'pinPost', 'unpinPost']) {
     assert.equal(typeof client.users[method], 'undefined', `client.users.${method} must not exist`);
   }
   for (const method of ['getByTag', 'getLiked', 'getStarred', 'getReactions', 'markAsRead']) {

@@ -16,6 +16,8 @@ export declare class AuthAPI {
     unlinkProvider(provider: any, providerUserId: any): Promise<any>;
     getLoginApproval(id: any): Promise<any>;
     decideLoginApproval(id: any, decision: any): Promise<any>;
+    lookupDeviceLoginRequest(code: any): Promise<any>;
+    decideDeviceLoginRequest(id: any, decision: any): Promise<any>;
     /** @param {{approvalId?: string, approvalToken?: string}} [params] */
     startAccountRecovery({ approvalId, approvalToken }?: {
         approvalId?: string;

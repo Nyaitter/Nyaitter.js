@@ -22,7 +22,7 @@ export declare class PostsAPI {
     /** 投稿のアクティビティを取得します。 */
     getActivity(postId: any): Promise<any>;
     /** 投稿にいいねしたユーザーを取得します。 */
-    getLikes(postId: any, { limit }?: {
+    getLikes(postId: any, { limit, offset }?: {
         limit?: number | undefined;
     }): Promise<any>;
     /** 投稿を低評価します。 */
@@ -445,7 +445,7 @@ export declare class PostsAPI {
      * @param {number} [params.limit=50] - 取得件数
      * @returns {Promise<{ reposts: object[] }>}
      */
-    getReposts(postId: number, { limit }?: {
+    getReposts(postId: number, { limit, offset }?: {
         limit?: number;
     }): Promise<{
         reposts: object[];

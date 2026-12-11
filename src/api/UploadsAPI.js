@@ -108,8 +108,8 @@ export class UploadsAPI {
    *
    * @returns {Promise<{ limit_mb: number, limit_bytes: number, used_bytes: number, used_percent: number, files: Array<{ id: string, url: string, size: number, lastModified: string }> }>}
    */
-  getStorage() {
-    return this._client._get('/uploads/storage');
+  getStorage({ limit, offset } = {}) {
+    return this._client._get('/uploads/storage', { limit, offset });
   }
 
   /**

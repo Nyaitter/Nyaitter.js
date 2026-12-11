@@ -22,8 +22,8 @@ export class PostsAPI {
   }
 
   /** 投稿にいいねしたユーザーを取得します。 */
-  getLikes(postId, { limit = 50 } = {}) {
-    return this._client._get(`/posts/${encodeURIComponent(postId)}/likes`, { limit });
+  getLikes(postId, { limit = 50, offset } = {}) {
+    return this._client._get(`/posts/${encodeURIComponent(postId)}/likes`, { limit, offset });
   }
 
   /** 投稿を低評価します。 */
@@ -448,8 +448,8 @@ export class PostsAPI {
    * @param {number} [params.limit=50] - 取得件数
    * @returns {Promise<{ reposts: object[] }>}
    */
-  getReposts(postId, { limit = 50 } = {}) {
-    return this._client._get(`/posts/${postId}/reposts`, { limit });
+  getReposts(postId, { limit = 50, offset } = {}) {
+    return this._client._get(`/posts/${postId}/reposts`, { limit, offset });
   }
 
   /**

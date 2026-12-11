@@ -11,8 +11,15 @@ export class ReportsAPI {
   /** 管理者専用。割当済み通報を取得します（`required` 認証だけでなくServer側admin権限が必要）。
    * @param {{status?: string, limit?: number, offset?: number}} [params]
    */
-  listAssigned({ status, limit = 50, offset = 0 } = {}) {
-    return this._client._get('/reports/assigned', { status, limit, offset });
+  listAssigned({ status, targetKind, groupId, limit = 50, offset = 0 } = {}) {
+    return this._client._get('/reports/assigned', { status, target_kind: targetKind, group_id: groupId, limit, offset });
+  }
+
+  /** 管理者専用。割当済み通報の件数集計を取得します。
+   * @param {{status?: string}} [params]
+   */
+  getAssignedSummary({ status } = {}) {
+    return this._client._get('/reports/assigned/summary', { status });
   }
 
   /** 管理者専用。report assignment種別により `decision`/`actions` 等のbody要件が異なります。 */

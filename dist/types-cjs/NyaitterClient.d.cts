@@ -38,6 +38,7 @@ import { NyaitterAuthAPI } from './api/NyaitterAuthAPI.cjs';
 import { ExtensionsAPI } from './api/ExtensionsAPI.cjs';
 import { TranslateAPI } from './api/TranslateAPI.cjs';
 import { DecorationsAPI } from './api/DecorationsAPI.cjs';
+import { HubAPI } from './api/HubAPI.cjs';
 import { RealtimeClient } from './RealtimeClient.cjs';
 export declare class NyaitterClient {
     _baseUrl: string;
@@ -71,6 +72,7 @@ export declare class NyaitterClient {
     extensions: ExtensionsAPI;
     translate: TranslateAPI;
     decorations: DecorationsAPI;
+    hub: HubAPI;
     /**
      * @param {object} options
      * @param {string} options.baseUrl - Nyaitter サーバーの URL

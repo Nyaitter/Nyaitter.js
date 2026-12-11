@@ -113,14 +113,14 @@ export declare class DmAPI {
      *
      * @param {string} dmId - DM グループ ID
      * @param {object} [params]
-     * @param {number} [params.limit] - 互換のため受け取るだけです。現行Serverの GET /dm/:dmId は limit/offset を無視して全メッセージを返すため、送信しません。
-     * @param {number} [params.offset] - 同上（送信しません）
+     * @param {number} [params.limit] - 取得するメッセージ数
+     * @param {string} [params.before] - このメッセージより前を取得する起点
      * @param {boolean} [params.markRead] - 取得時に既読にする
      * @returns {Promise<{ dm: object[], members: object[], unread_total: number }>}
      */
-    get(dmId: string, { limit, offset, markRead }?: {
+    get(dmId: string, { limit, offset, before, markRead }?: {
         limit?: number;
-        offset?: number;
+        before?: string;
         markRead?: boolean;
     }): Promise<{
         dm: object[];

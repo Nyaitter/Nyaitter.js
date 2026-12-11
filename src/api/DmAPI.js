@@ -157,15 +157,18 @@ export class DmAPI {
    *
    * @param {string} dmId - DM グループ ID
    * @param {object} [params]
-   * @param {number} [params.limit] - 互換のため受け取るだけです。現行Serverの GET /dm/:dmId は limit/offset を無視して全メッセージを返すため、送信しません。
-   * @param {number} [params.offset] - 同上（送信しません）
+   * @param {number} [params.limit] - 取得するメッセージ数
+   * @param {string} [params.before] - このメッセージより前を取得する起点
    * @param {boolean} [params.markRead] - 取得時に既読にする
    * @returns {Promise<{ dm: object[], members: object[], unread_total: number }>}
    */
-  get(dmId, { limit, offset, markRead } = {}) {
-    // limit/offset は互換のため受け取るが、現行Serverは無視するため送信しない。
-    void limit; void offset;
-    return this._client._get(`/dm/${encodeURIComponent(dmId)}`, { mark_read: markRead === undefined || markRead === null ? markRead : (markRead ? '1' : '0') });
+  get(dmId, { limit, offset, before, markRead } = {}) {
+    void offset;
+    return this._client._get(`/dm/${encodeURIComponent(dmId)}`, {
+      limit,
+      before,
+      mark_read: markRead === undefined || markRead === null ? markRead : (markRead ? '1' : '0'),
+    });
   }
 
   /**

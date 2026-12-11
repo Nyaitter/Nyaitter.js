@@ -87,8 +87,8 @@ export class GroupsAPI {
    *
    * @returns {Promise<{ invites: Array<{ id: string, group_id: string, inviter_id: number, invitee_id: number, status: string, group: object|null }> }>}
    */
-  getInvitesMine() {
-    return this._client._get('/groups/invites/mine');
+  getInvitesMine({ limit, offset } = {}) {
+    return this._client._get('/groups/invites/mine', { limit, offset });
   }
 
   /**
@@ -231,8 +231,8 @@ export class GroupsAPI {
    * @param {{status?: string}} [params]
    * @returns {Promise<{ requests: object[] }>}
    */
-  getJoinRequests(groupId, { status } = {}) {
-    return this._client._get(`/groups/${encodeURIComponent(groupId)}/join-requests`, { status });
+  getJoinRequests(groupId, { status, limit, offset } = {}) {
+    return this._client._get(`/groups/${encodeURIComponent(groupId)}/join-requests`, { status, limit, offset });
   }
 
   /**

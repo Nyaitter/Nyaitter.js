@@ -40,6 +40,7 @@ import { NyaitterAuthAPI } from './api/NyaitterAuthAPI.js';
 import { ExtensionsAPI } from './api/ExtensionsAPI.js';
 import { TranslateAPI } from './api/TranslateAPI.js';
 import { DecorationsAPI } from './api/DecorationsAPI.js';
+import { HubAPI } from './api/HubAPI.js';
 import { RealtimeClient } from './RealtimeClient.js';
 
 export class NyaitterClient {
@@ -90,6 +91,7 @@ export class NyaitterClient {
     this.extensions = new ExtensionsAPI(this);
     this.translate = new TranslateAPI(this);
     this.decorations = new DecorationsAPI(this);
+    this.hub = new HubAPI(this);
   }
 
   /**

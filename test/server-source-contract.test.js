@@ -109,7 +109,7 @@ test('removed legacy compatibility methods are absent from the client surface (0
   const removed = {
     auth: ['login', 'register', 'checkScratch', 'linkScratch', 'linkAccount', 'setup2FA', 'verify2FA', 'disable2FA', 'startExternalAuth', 'confirmExternalAuth', 'completeExternalAuth', 'requestAccountDeletion', 'cancelAccountDeletion'],
     dm: ['addMember', 'removeMember', 'addReaction', 'removeReaction'],
-    users: ['getReplies', 'pinPost', 'unpinPost', 'getBlocks'],
+    users: ['getReplies', 'pinPost', 'unpinPost'],
     verification: ['list', 'get', 'update'],
     posts: ['getByTag', 'getLiked', 'getStarred', 'getReactions', 'markAsRead'],
   };

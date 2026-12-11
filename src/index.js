@@ -41,3 +41,4 @@ export { NyaitterAuthAPI } from './api/NyaitterAuthAPI.js';
 export { ExtensionsAPI } from './api/ExtensionsAPI.js';
 export { TranslateAPI } from './api/TranslateAPI.js';
 export { DecorationsAPI } from './api/DecorationsAPI.js';
+export { HubAPI } from './api/HubAPI.js';

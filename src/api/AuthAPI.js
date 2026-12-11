@@ -19,6 +19,8 @@ export class AuthAPI {
   unlinkProvider(provider, providerUserId) { return this._client._delete(`/auth/link/${encodeURIComponent(provider)}`, { provider_user_id: providerUserId }); }
   getLoginApproval(id) { return this._client._get(`/auth/login-approvals/${encodeURIComponent(id)}`); }
   decideLoginApproval(id, decision) { return this._client._post(`/auth/login-approvals/${encodeURIComponent(id)}/decision`, { decision }); }
+  lookupDeviceLoginRequest(code) { return this._client._get('/auth/device/requests/lookup', { code }); }
+  decideDeviceLoginRequest(id, decision) { return this._client._post(`/auth/device/requests/${encodeURIComponent(id)}/decision`, { decision }); }
   /** @param {{approvalId?: string, approvalToken?: string}} [params] */
   startAccountRecovery({ approvalId, approvalToken } = {}) { return this._client._post('/auth/account-recovery/start', { approval_id: approvalId, approval_token: approvalToken }); }
   pollAccountRecovery(id, recoveryToken) { return this._client._post(`/auth/account-recovery/${encodeURIComponent(id)}/poll`, { recovery_token: recoveryToken }); }

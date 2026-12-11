@@ -486,4 +486,25 @@ export class UsersAPI {
   getLogs({ limit = 50, offset = 0 } = {}) {
     return this._client._get('/users/logs', { limit, offset });
   }
+
+  /**
+   * 複数ユーザーのアクティブステータスをまとめて取得します。
+   * @param {number[]} userIds - ユーザー ID の一覧
+   * @returns {Promise<{ presence: Record<string, { state: string, text?: string }|null> }>}
+   */
+  getPresence(userIds) {
+    return this._client._post('/users/presence', { user_ids: userIds });
+  }
+
+  /**
+   * ユーザーが参加しているグループ一覧を取得します。
+   * @param {number} userId - ユーザー ID
+   * @param {object} [params]
+   * @param {number} [params.limit] - 取得件数
+   * @param {number} [params.offset] - 取得開始位置
+   * @returns {Promise<{ groups: object[], total: number, has_more: boolean }>}
+   */
+  getGroups(userId, { limit, offset } = {}) {
+    return this._client._get(`/users/${encodeURIComponent(userId)}/groups`, { limit, offset });
+  }
 }

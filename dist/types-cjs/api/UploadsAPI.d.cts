@@ -64,7 +64,7 @@ export declare class UploadsAPI {
      *
      * @returns {Promise<{ limit_mb: number, limit_bytes: number, used_bytes: number, used_percent: number, files: Array<{ id: string, url: string, size: number, lastModified: string }> }>}
      */
-    getStorage(): Promise<{
+    getStorage({ limit, offset }?: {}): Promise<{
         limit_mb: number;
         limit_bytes: number;
         used_bytes: number;

@@ -9,10 +9,16 @@ export declare class ReportsAPI {
     /** 管理者専用。割当済み通報を取得します（`required` 認証だけでなくServer側admin権限が必要）。
      * @param {{status?: string, limit?: number, offset?: number}} [params]
      */
-    listAssigned({ status, limit, offset }?: {
+    listAssigned({ status, targetKind, groupId, limit, offset }?: {
         status?: string;
         limit?: number;
         offset?: number;
+    }): Promise<any>;
+    /** 管理者専用。割当済み通報の件数集計を取得します。
+     * @param {{status?: string}} [params]
+     */
+    getAssignedSummary({ status }?: {
+        status?: string;
     }): Promise<any>;
     /** 管理者専用。report assignment種別により `decision`/`actions` 等のbody要件が異なります。 */
     resolve(reportId: any, body?: {}): Promise<any>;
