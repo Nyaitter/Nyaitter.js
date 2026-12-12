@@ -12,6 +12,7 @@
 | GET `/page` (posts, optional) | `posts.getPage`, `posts.getTimeline` | mode/tab/q/user_id/sub_type/pin_id/ids/limit/offset/before_id/cursor。 |
 | GET `/ids` (posts, optional) | `posts.getIds` | tab/limit/offset/cursor。 |
 | GET `/trending-hashtags` (posts, optional) | `posts.getTrendingHashtags` | limit。`{trends}` |
+| GET `/hashtags/search` (posts, optional) | `posts.searchHashtags` | q,limit。`{hashtags}` |
 | POST `/hydrate` (posts, optional) | `posts.hydrate` | `{post_ids}` → `{posts}` |
 | POST `/metrics` (posts, optional) | `posts.getMetrics` | `{post_ids}` → `{metrics}` |
 | GET `/:id/thread` (posts, optional) | `posts.getThread` | limit/offset。 |

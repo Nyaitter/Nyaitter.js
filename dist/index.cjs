@@ -56,7 +56,7 @@ __export(index_exports, {
 module.exports = __toCommonJS(index_exports);
 
 // src/version.js
-var SDK_VERSION = "0.3.11";
+var SDK_VERSION = "0.3.12";
 
 // src/api/AuthAPI.js
 var AuthAPI = class {
@@ -338,6 +338,17 @@ var PostsAPI = class {
    */
   getTrendingHashtags({ limit = 10 } = {}) {
     return this._client._get("/posts/trending-hashtags", { limit });
+  }
+  /**
+   * ハッシュタグを前方一致で検索します。
+   *
+   * @param {object} [params]
+   * @param {string} [params.query] - タグの先頭部分。先頭の # はあってもなくてもよい
+   * @param {number} [params.limit=10] - 取得件数
+   * @returns {Promise<{ hashtags: Array<{ tag_name: string, occurrence_count: number }> }>}
+   */
+  searchHashtags({ query, limit = 10 } = {}) {
+    return this._client._get("/posts/hashtags/search", { q: query, limit });
   }
   /**
    * 投稿を検索します。

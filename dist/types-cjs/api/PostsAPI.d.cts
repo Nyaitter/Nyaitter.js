@@ -102,6 +102,23 @@ export declare class PostsAPI {
         }>;
     }>;
     /**
+     * ハッシュタグを前方一致で検索します。
+     *
+     * @param {object} [params]
+     * @param {string} [params.query] - タグの先頭部分。先頭の # はあってもなくてもよい
+     * @param {number} [params.limit=10] - 取得件数
+     * @returns {Promise<{ hashtags: Array<{ tag_name: string, occurrence_count: number }> }>}
+     */
+    searchHashtags({ query, limit }?: {
+        query?: string;
+        limit?: number;
+    }): Promise<{
+        hashtags: Array<{
+            tag_name: string;
+            occurrence_count: number;
+        }>;
+    }>;
+    /**
      * 投稿を検索します。
      *
      * @param {object} params

@@ -103,6 +103,18 @@ export class PostsAPI {
   }
 
   /**
+   * ハッシュタグを前方一致で検索します。
+   *
+   * @param {object} [params]
+   * @param {string} [params.query] - タグの先頭部分。先頭の # はあってもなくてもよい
+   * @param {number} [params.limit=10] - 取得件数
+   * @returns {Promise<{ hashtags: Array<{ tag_name: string, occurrence_count: number }> }>}
+   */
+  searchHashtags({ query, limit = 10 } = {}) {
+    return this._client._get('/posts/hashtags/search', { q: query, limit });
+  }
+
+  /**
    * 投稿を検索します。
    *
    * @param {object} params

@@ -7,7 +7,7 @@ import path from 'node:path';
 import { NyaitterClient, NyaitterError } from '../src/index.js';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
-const expectedCounts = { posts: 25, groups: 23, notes: 7 };
+const expectedCounts = { posts: 26, groups: 23, notes: 7 };
 
 function registrations(source) {
   const rows = [];
