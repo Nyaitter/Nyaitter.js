@@ -29,6 +29,28 @@ export declare class PushAPI {
         success: boolean;
     }>;
     /**
+     * プッシュ通知からの引き継ぎ署名を検証します。
+     *
+     * @param {object} params
+     * @param {number|string} params.userId - 引き継ぎ先のユーザー ID
+     * @param {number|string} params.notificationId - 通知 ID
+     * @param {string} params.type - 引き継ぎ種別
+     * @param {number|string} params.targetId - 引き継ぎ対象の ID
+     * @param {number|string} params.exp - 署名の有効期限
+     * @param {string} params.signature - HMAC-SHA256 署名
+     * @returns {Promise<{ valid: boolean }>}
+     */
+    verifyHandoff({ userId, notificationId, type, targetId, exp, signature }?: {
+        userId: number | string;
+        notificationId: number | string;
+        type: string;
+        targetId: number | string;
+        exp: number | string;
+        signature: string;
+    }): Promise<{
+        valid: boolean;
+    }>;
+    /**
      * PushSubscription の登録を解除します。
      *
      * @param {string} endpoint - 登録解除する購読エンドポイント URL
