@@ -49,6 +49,31 @@ test('post update declares and passes through the queued 202 response; quote off
   assert.deepEqual(Object.fromEntries(requests[1].url.searchParams), { limit: '12' });
 });
 
+test('push handoff verification posts the signed handoff to the verify endpoint', async () => {
+  const { client, requests } = makeClient();
+
+  const response = await client.push.verifyHandoff({
+    userId: 7,
+    notificationId: 99,
+    type: 'dm_call',
+    targetId: 12,
+    exp: 1799999999,
+    signature: 'test-signature',
+  });
+
+  assert.equal(requests[0].options.method, 'POST');
+  assert.equal(requests[0].url.pathname, '/api/push/handoff/verify');
+  assert.deepEqual(JSON.parse(requests[0].options.body), {
+    user_id: 7,
+    notification_id: 99,
+    type: 'dm_call',
+    target_id: 12,
+    exp: 1799999999,
+    signature: 'test-signature',
+  });
+  assert.equal(typeof response, 'object');
+});
+
 test('DM single delete uses the registered route; removed legacy DM operations are absent', async () => {
   const { client, requests } = makeClient();
 
