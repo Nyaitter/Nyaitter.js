@@ -485,10 +485,12 @@ var PostsAPI = class {
    * @param {object} [params]
    * @param {number} [params.limit=50] - 取得件数
    * @param {number} [params.offset=0] - 取得開始位置
-   * @returns {Promise<{ post: object, replies: object[], has_more: boolean, offset: number, limit: number }>}
+   * @param {string} [params.order] - 一覧の先頭ページの並び順（related／latest／popular）
+   * @param {number} [params.list_limit] - 一覧の先頭ページの件数
+   * @returns {Promise<{ post: object, replies: object[], list_page: object, has_more: boolean, offset: number, limit: number }>}
    */
-  getThread(postId, { limit = 50, offset = 0 } = {}) {
-    return this._client._get(`/posts/${postId}/thread`, { limit, offset });
+  getThread(postId, { limit = 50, offset = 0, order, list_limit } = {}) {
+    return this._client._get(`/posts/${postId}/thread`, { limit, offset, order, list_limit });
   }
   /**
    * 投稿の関連ポスト一覧を取得します。
@@ -496,11 +498,15 @@ var PostsAPI = class {
    * @param {number} postId - 投稿 ID
    * @param {object} [params]
    * @param {number} [params.limit=30] - 取得件数
-   * @param {number} [params.offset=0] - 取得開始位置
-   * @returns {Promise<{ posts: object[], has_more: boolean, offset: number, limit: number }>}
+   * @param {number} [params.offset=0] - 取得開始位置（cursor を渡すときは使いません）
+   * @param {string} [params.cursor] - 続きのカーソル
+   * @returns {Promise<{ posts: object[], has_more: boolean, next_cursor: string, offset: number, limit: number }>}
    */
-  getRelated(postId, { limit = 30, offset = 0 } = {}) {
-    return this._client._get(`/posts/${postId}/related`, { limit, offset });
+  getRelated(postId, { limit = 30, offset = 0, cursor } = {}) {
+    return this._client._get(`/posts/${postId}/related`, {
+      limit,
+      ...cursor ? { cursor } : { offset }
+    });
   }
   /**
    * 投稿の引用ポスト一覧を取得します。

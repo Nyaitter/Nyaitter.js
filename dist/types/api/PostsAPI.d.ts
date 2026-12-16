@@ -250,14 +250,19 @@ export declare class PostsAPI {
      * @param {object} [params]
      * @param {number} [params.limit=50] - 取得件数
      * @param {number} [params.offset=0] - 取得開始位置
-     * @returns {Promise<{ post: object, replies: object[], has_more: boolean, offset: number, limit: number }>}
+     * @param {string} [params.order] - 一覧の先頭ページの並び順（related／latest／popular）
+     * @param {number} [params.list_limit] - 一覧の先頭ページの件数
+     * @returns {Promise<{ post: object, replies: object[], list_page: object, has_more: boolean, offset: number, limit: number }>}
      */
-    getThread(postId: number, { limit, offset }?: {
+    getThread(postId: number, { limit, offset, order, list_limit }?: {
         limit?: number;
         offset?: number;
+        order?: string;
+        list_limit?: number;
     }): Promise<{
         post: object;
         replies: object[];
+        list_page: object;
         has_more: boolean;
         offset: number;
         limit: number;
@@ -268,15 +273,18 @@ export declare class PostsAPI {
      * @param {number} postId - 投稿 ID
      * @param {object} [params]
      * @param {number} [params.limit=30] - 取得件数
-     * @param {number} [params.offset=0] - 取得開始位置
-     * @returns {Promise<{ posts: object[], has_more: boolean, offset: number, limit: number }>}
+     * @param {number} [params.offset=0] - 取得開始位置（cursor を渡すときは使いません）
+     * @param {string} [params.cursor] - 続きのカーソル
+     * @returns {Promise<{ posts: object[], has_more: boolean, next_cursor: string, offset: number, limit: number }>}
      */
-    getRelated(postId: number, { limit, offset }?: {
+    getRelated(postId: number, { limit, offset, cursor }?: {
         limit?: number;
         offset?: number;
+        cursor?: string;
     }): Promise<{
         posts: object[];
         has_more: boolean;
+        next_cursor: string;
         offset: number;
         limit: number;
     }>;
