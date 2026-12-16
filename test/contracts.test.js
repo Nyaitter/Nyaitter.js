@@ -49,6 +49,20 @@ test('post update declares and passes through the queued 202 response; quote off
   assert.deepEqual(Object.fromEntries(requests[1].url.searchParams), { limit: '12' });
 });
 
+test('thread forwards the list-page order and limit; related forwards the cursor instead of the offset', async () => {
+  const { client, requests } = makeClient();
+
+  await client.posts.getThread(42, { order: 'related', list_limit: 20 });
+  await client.posts.getThread(42);
+  await client.posts.getRelated(42, { cursor: 'rel1.test' });
+  await client.posts.getRelated(42, { limit: 20, offset: 20 });
+
+  assert.deepEqual(Object.fromEntries(requests[0].url.searchParams), { limit: '50', offset: '0', order: 'related', list_limit: '20' });
+  assert.deepEqual(Object.fromEntries(requests[1].url.searchParams), { limit: '50', offset: '0' });
+  assert.deepEqual(Object.fromEntries(requests[2].url.searchParams), { limit: '30', cursor: 'rel1.test' });
+  assert.deepEqual(Object.fromEntries(requests[3].url.searchParams), { limit: '20', offset: '20' });
+});
+
 test('push handoff verification posts the signed handoff to the verify endpoint', async () => {
   const { client, requests } = makeClient();
 
