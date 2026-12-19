@@ -119,6 +119,16 @@ test('request options thread signal and cache to fetch', async () => {
   assert.equal(seen[1].cache, 'no-store');
 });
 
+test('notifications list sends cursor when given and omits it otherwise', async () => {
+  const { client, calls } = mockClient();
+  await client.notifications.list({ limit: 50, cursor: 'CURSOR-1' });
+  await client.notifications.list({ limit: 50, offset: 10 });
+  assert.deepEqual(calls.map(({ method, path, query }) => [method, path, query]), [
+    ['GET', '/server/notifications', { limit: '50', cursor: 'CURSOR-1', offset: '0' }],
+    ['GET', '/server/notifications', { limit: '50', offset: '10' }],
+  ]);
+});
+
 test('requests send Accept application/json unless overridden', async () => {
   const seen = [];
   const fetch = async (input, init = {}) => {
