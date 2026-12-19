@@ -12,24 +12,28 @@ export declare class NotificationsAPI {
      * @param {object} [params]
      * @param {number} [params.limit=50] - 取得件数
      * @param {number} [params.offset=0] - 取得開始位置
+     * @param {string} [params.cursor] - 続きの取得に使うカーソル。指定すると offset は使いません
      * @param {string|Date} [params.since] - この日時以降の通知のみ取得
      * @param {string[]} [params.types] - 絞り込む通知の種類
      * @param {number[]} [params.fromUserIds] - 絞り込む送信者ユーザーの ID
-     * @returns {Promise<{ notifications: object[], notification_unread_count: number }>}
+     * @returns {Promise<{ notifications: object[], notification_unread_count: number, has_more?: boolean, next_cursor?: string|null }>}
      *
      * @example
      * const { notifications, notification_unread_count } = await client.notifications.list();
      * console.log(`未読: ${notification_unread_count} 件`);
      */
-    list({ limit, offset, since, types, fromUserIds }?: {
+    list({ limit, offset, cursor, since, types, fromUserIds }?: {
         limit?: number;
         offset?: number;
+        cursor?: string;
         since?: string | Date;
         types?: string[];
         fromUserIds?: number[];
     }, options: any): Promise<{
         notifications: object[];
         notification_unread_count: number;
+        has_more?: boolean;
+        next_cursor?: string | null;
     }>;
     /**
      * 未読の通知件数を取得します。

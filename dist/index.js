@@ -1,5 +1,5 @@
 // src/version.js
-var SDK_VERSION = "0.3.12";
+var SDK_VERSION = "0.3.15";
 
 // src/api/AuthAPI.js
 var AuthAPI = class {
@@ -1765,19 +1765,21 @@ var NotificationsAPI = class {
    * @param {object} [params]
    * @param {number} [params.limit=50] - 取得件数
    * @param {number} [params.offset=0] - 取得開始位置
+   * @param {string} [params.cursor] - 続きの取得に使うカーソル。指定すると offset は使いません
    * @param {string|Date} [params.since] - この日時以降の通知のみ取得
    * @param {string[]} [params.types] - 絞り込む通知の種類
    * @param {number[]} [params.fromUserIds] - 絞り込む送信者ユーザーの ID
-   * @returns {Promise<{ notifications: object[], notification_unread_count: number }>}
+   * @returns {Promise<{ notifications: object[], notification_unread_count: number, has_more?: boolean, next_cursor?: string|null }>}
    *
    * @example
    * const { notifications, notification_unread_count } = await client.notifications.list();
    * console.log(`未読: ${notification_unread_count} 件`);
    */
-  list({ limit = 50, offset = 0, since, types, fromUserIds } = {}, options) {
+  list({ limit = 50, offset = 0, cursor, since, types, fromUserIds } = {}, options) {
     return this._client._get("/notifications", {
       limit,
       offset,
+      cursor,
       since: since instanceof Date ? since.toISOString() : since,
       types,
       from_user_ids: fromUserIds
