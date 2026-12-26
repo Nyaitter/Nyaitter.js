@@ -7,39 +7,63 @@ var AuthAPI = class {
   constructor(client) {
     this._client = client;
   }
+  /** @param {import('../NyaitterClient.js').RequestOptions} [options] */
   getProviders(options) {
     return this._client._get("/auth/providers", void 0, options);
   }
+  /** @param {string} provider */
   verifyProvider(provider, body = {}) {
     return this._client._post(`/auth/${encodeURIComponent(provider)}/verify`, body);
   }
+  /**
+   * @param {string|number} id
+   * @param {string} approvalToken
+   */
   pollLoginApproval(id, approvalToken) {
     return this._client._post(`/auth/login-approvals/${encodeURIComponent(id)}/poll`, { approval_token: approvalToken });
   }
+  /** @param {import('../NyaitterClient.js').RequestOptions} [options] */
   getLinkedProviders(options) {
     return this._client._get("/auth/linked-providers", void 0, options);
   }
+  /** @param {string} provider */
   initiateProvider(provider, body = {}) {
     return this._client._post(`/auth/${encodeURIComponent(provider)}/initiate`, body);
   }
+  /** @param {string} provider */
   initiateProviderLink(provider, body = {}) {
     return this._client._post(`/auth/link/${encodeURIComponent(provider)}/initiate`, body);
   }
+  /** @param {string} provider */
   verifyProviderLink(provider, body = {}) {
     return this._client._post(`/auth/link/${encodeURIComponent(provider)}/verify`, body);
   }
+  /**
+   * @param {string} provider
+   * @param {string|number} providerUserId
+   */
   unlinkProvider(provider, providerUserId) {
     return this._client._delete(`/auth/link/${encodeURIComponent(provider)}`, { provider_user_id: providerUserId });
   }
+  /** @param {string|number} id */
   getLoginApproval(id) {
     return this._client._get(`/auth/login-approvals/${encodeURIComponent(id)}`);
   }
+  /**
+   * @param {string|number} id
+   * @param {string} decision
+   */
   decideLoginApproval(id, decision) {
     return this._client._post(`/auth/login-approvals/${encodeURIComponent(id)}/decision`, { decision });
   }
+  /** @param {string} code */
   lookupDeviceLoginRequest(code) {
     return this._client._get("/auth/device/requests/lookup", { code });
   }
+  /**
+   * @param {string|number} id
+   * @param {string} decision
+   */
   decideDeviceLoginRequest(id, decision) {
     return this._client._post(`/auth/device/requests/${encodeURIComponent(id)}/decision`, { decision });
   }
@@ -47,81 +71,111 @@ var AuthAPI = class {
   startAccountRecovery({ approvalId, approvalToken } = {}) {
     return this._client._post("/auth/account-recovery/start", { approval_id: approvalId, approval_token: approvalToken });
   }
+  /**
+   * @param {string|number} id
+   * @param {string} recoveryToken
+   */
   pollAccountRecovery(id, recoveryToken) {
     return this._client._post(`/auth/account-recovery/${encodeURIComponent(id)}/poll`, { recovery_token: recoveryToken });
   }
+  /** @param {string|number} id */
   getAccountRecovery(id) {
     return this._client._get(`/auth/account-recovery/${encodeURIComponent(id)}`);
   }
+  /**
+   * @param {string|number} id
+   * @param {string} decision
+   */
   decideAccountRecovery(id, decision) {
     return this._client._post(`/auth/account-recovery/${encodeURIComponent(id)}/decision`, { decision });
   }
   getBlockedIps() {
     return this._client._get("/auth/blocked-ips");
   }
+  /** @param {string} hash */
   deleteBlockedIp(hash) {
     return this._client._delete(`/auth/blocked-ips/${encodeURIComponent(hash)}`);
   }
   trustCurrentIp() {
     return this._client._post("/auth/login-security/trust-current-ip", {});
   }
+  /** @param {string|number} id */
   revokeSessionIp(id) {
     return this._client._post(`/auth/sessions/${encodeURIComponent(id)}/revoke-ip`, {});
   }
+  /** @param {string|number} id */
   switchImposter(id) {
     return this._client._post(`/auth/imposters/${encodeURIComponent(id)}/switch`, {});
   }
+  /** @param {string} token */
   verifyTurnstile(token) {
     return this._client._post("/auth/turnstile/verify", { token });
   }
+  /** @param {string} username */
   devLogin(username) {
     return this._client._post("/auth/dev-login", { username });
   }
   testProtected() {
     return this._client._get("/auth/test-protected");
   }
+  /** @param {string} name */
   createBotToken(name) {
     return this._client._post("/auth/bot-tokens", { name });
   }
   getBotTokens() {
     return this._client._get("/auth/bot-tokens");
   }
+  /** @param {string|number} id */
   deleteBotToken(id) {
     return this._client._delete(`/auth/bot-tokens/${encodeURIComponent(id)}`);
   }
   getProvidersResponse() {
     return this._client.requestResponse("/auth/providers");
   }
+  /**
+   * @param {string} approvalId
+   * @param {string} approvalToken
+   */
   pollLoginApprovalResponse(approvalId, approvalToken) {
     return this._client.requestResponse(`/auth/login-approvals/${encodeURIComponent(approvalId)}/poll`, {
       method: "POST",
       body: { approval_token: approvalToken }
     });
   }
+  /** @param {string} username */
   generateScratchResponse(username) {
     return this._client.requestResponse("/auth/scratch/generate", {
       method: "POST",
       body: { type: "generateCode", username }
     });
   }
+  /** @param {object} body */
   verifyScratchResponse(body) {
     return this._client.requestResponse("/auth/scratch/verify", { method: "POST", body });
   }
+  /** @param {string} email */
   initiateEmailResponse(email) {
     return this._client.requestResponse("/auth/email/initiate", { method: "POST", body: { email } });
   }
+  /** @param {object} body */
   verifyEmailResponse(body) {
     return this._client.requestResponse("/auth/email/verify", { method: "POST", body });
   }
   initiatePasskeyResponse(body = {}) {
     return this._client.requestResponse("/auth/passkey/initiate", { method: "POST", body });
   }
+  /** @param {object} body */
   verifyPasskeyResponse(body) {
     return this._client.requestResponse("/auth/passkey/verify", { method: "POST", body });
   }
+  /** @param {object} body */
   initiateNyaitterResponse(body) {
     return this._client.requestResponse("/auth/nyaitter/initiate", { method: "POST", body });
   }
+  /**
+   * @param {string} provider
+   * @param {object} body
+   */
   verifyProviderResponse(provider, body) {
     return this._client.requestResponse(`/auth/${encodeURIComponent(provider)}/verify`, {
       method: "POST",
@@ -139,6 +193,7 @@ var AuthAPI = class {
   /**
    * ログイン中のユーザー情報を取得します。
    *
+   * @param {import('../NyaitterClient.js').RequestOptions} [options]
    * @returns {Promise<{ user: object, isBot: boolean, tokenType: string }>}
    */
   getMe(options) {
@@ -160,7 +215,8 @@ var AuthAPI = class {
    * @param {number} [params.userId] - 切り替え先のユーザー ID
    * @returns {Promise<{ success: boolean, user: object }>}
    */
-  switchAccount({ accountId, userId = accountId } = {}) {
+  switchAccount(params) {
+    const { accountId, userId = accountId } = params ?? {};
     return this._client._post("/auth/accounts/switch", { user_id: userId });
   }
   /**
@@ -204,19 +260,32 @@ var PostsAPI = class {
   list({ tab, limit, offset, beforeId, sinceId, cursor, order } = {}) {
     return this._client._get("/posts", { tab, limit, offset, before_id: beforeId, since_id: sinceId, cursor, order });
   }
-  /** 投稿のアクティビティを取得します。 */
+  /**
+   * 投稿のアクティビティを取得します。
+   * @param {number} postId
+   */
   getActivity(postId) {
     return this._client._get(`/posts/${encodeURIComponent(postId)}/activity`);
   }
-  /** 投稿にいいねしたユーザーを取得します。 */
+  /**
+   * 投稿にいいねしたユーザーを取得します。
+   * @param {number} postId
+   * @param {{limit?: number, offset?: number}} [params]
+   */
   getLikes(postId, { limit = 50, offset } = {}) {
     return this._client._get(`/posts/${encodeURIComponent(postId)}/likes`, { limit, offset });
   }
-  /** 投稿を低評価します。 */
+  /**
+   * 投稿を低評価します。
+   * @param {number} postId
+   */
   dislike(postId) {
     return this._client._post(`/posts/${encodeURIComponent(postId)}/dislike`, {});
   }
-  /** 管理者として投稿を削除します。 */
+  /**
+   * 管理者として投稿を削除します。
+   * @param {number} postId
+   */
   adminDelete(postId) {
     return this._client._delete(`/posts/admin/${encodeURIComponent(postId)}`);
   }
@@ -307,7 +376,8 @@ var PostsAPI = class {
    * @example
    * const { posts } = await client.posts.search({ query: 'ねこ' });
    */
-  search({ query, limit = 20, offset = 0, beforeId, cursor } = {}) {
+  search(params) {
+    const { query, limit = 20, offset = 0, beforeId, cursor } = params ?? {};
     return this._client._get("/posts/search", {
       q: query,
       limit,
@@ -332,6 +402,7 @@ var PostsAPI = class {
    * @param {number} [params.beforeId] - カーソル
    * @param {string} [params.cursor] - キーセットカーソル
    * @param {'latest'|'oldest'|'recommended'} [params.order] - 並び順
+   * @param {import('../NyaitterClient.js').RequestOptions} [options]
    * @returns {Promise<{ posts: object[], has_more: boolean, next_cursor: any, context?: any, meta?: any }>}
    */
   getPage({
@@ -536,7 +607,8 @@ var PostsAPI = class {
    * @param {'everyone'|'following'|'mentioned_only'} [params.replyControl] - 返信可能範囲
    * @returns {Promise<{ success: boolean, queued: boolean, action_id?: string }>}
    */
-  update(postId, { content, attachments, mask, maskReason, lock, replyControl } = {}) {
+  update(postId, params) {
+    const { content, attachments, mask, maskReason, lock, replyControl } = params ?? {};
     return this._client._put(`/posts/${encodeURIComponent(postId)}`, {
       content,
       attachments,
@@ -548,6 +620,8 @@ var PostsAPI = class {
   }
   /**
    * `update()` のエイリアスです。
+   * @param {number} postId
+   * @param {Parameters<PostsAPI['update']>[1]} params
    */
   edit(postId, params) {
     return this.update(postId, params);
@@ -621,6 +695,7 @@ var PostsAPI = class {
    * @param {number} postId - 投稿 ID
    * @param {object} [params]
    * @param {number} [params.limit=50] - 取得件数
+   * @param {number} [params.offset]
    * @returns {Promise<{ reposts: object[] }>}
    */
   getReposts(postId, { limit = 50, offset } = {}) {
@@ -669,7 +744,8 @@ var NotesAPI = class {
    * @param {string[]} [params.reasons] - create 側の理由コード（最大3件）
    * @returns {Promise<{note: import('../models.js').CommunityNote}>}
    */
-  create(postId, { content, sources, reasons } = {}) {
+  create(postId, params) {
+    const { content, sources, reasons } = params ?? {};
     return this._client._post(`/posts/${encodeURIComponent(postId)}/notes`, { content, sources, reasons });
   }
   /**
@@ -705,7 +781,8 @@ var NotesAPI = class {
    * @param {string[]} [params.reasons] - positive / negative 側の理由コード（最大3件）
    * @returns {Promise<import('../models.js').NoteRatingSummary & {reasons: string[]}>}
    */
-  rate(noteId, { helpful, reasons } = {}) {
+  rate(noteId, params) {
+    const { helpful, reasons } = params ?? {};
     return this._client._post(`/notes/${encodeURIComponent(noteId)}/ratings`, { helpful, reasons });
   }
   /**
@@ -808,7 +885,7 @@ var UsersAPI = class {
   /**
    * ユーザーオブジェクトまたはユーザー ID から、適切なアカウントアイコン URL を返します。
    *
-   * @param {object|number|string} user - ユーザーオブジェクトまたはユーザー ID
+   * @param {Record<string, unknown>|number|string} user - ユーザーオブジェクトまたはユーザー ID
    * @returns {string} アイコンの URL
    */
   getIconUrl(user) {
@@ -826,33 +903,52 @@ var UsersAPI = class {
   /**
    * ログイン中のユーザー情報を取得します。
    *
+   * @param {import('../NyaitterClient.js').RequestOptions} [options]
    * @returns {Promise<{ user: import('../models.js').User, isBot: boolean, tokenType: string }>}
    */
   getMe(options) {
     return this._client._get("/auth/me", void 0, options);
   }
+  /**
+   * @param {string|number} userId
+   * @param {{limit?: number, offset?: number}} [params]
+   * @param {import('../NyaitterClient.js').RequestOptions} [options]
+   */
   getScheduled(userId, { limit = 30, offset = 0 } = {}, options) {
     return this._client._get(`/users/${encodeURIComponent(userId)}/scheduled`, { limit, offset }, options);
   }
-  /** 管理者専用。対象ユーザーの管理ステータスを取得します。 */
+  /**
+   * 管理者専用。対象ユーザーの管理ステータスを取得します。
+   * @param {string|number} userId
+   */
   getUserStatus(userId) {
     return this._client._get(`/users/${encodeURIComponent(userId)}/status`);
   }
-  /** 管理者専用。対象ユーザーの管理ステータスを更新します。 */
+  /**
+   * 管理者専用。対象ユーザーの管理ステータスを更新します。
+   * @param {string|number} userId
+   */
   updateUserStatus(userId, body = {}) {
     return this._client._put(`/users/${encodeURIComponent(userId)}/status`, body);
   }
-  /** 管理者専用。対象ユーザーの管理属性を更新します。 */
+  /**
+   * 管理者専用。対象ユーザーの管理属性を更新します。
+   * @param {string|number} userId
+   */
   updateUser(userId, body = {}) {
     return this._client._put(`/users/${encodeURIComponent(userId)}`, body);
   }
   prepareAccountDeletion() {
     return this._client._post("/users/me/account/delete/prepare", {});
   }
+  /** @param {string} confirmationToken */
   deleteAccount(confirmationToken) {
     return this._client._delete("/users/me/account", { confirmation_token: confirmationToken });
   }
-  /** @returns {Promise<import('../models.js').UserStatus>} */
+  /**
+   * @param {import('../NyaitterClient.js').RequestOptions} [options]
+   * @returns {Promise<import('../models.js').UserStatus>}
+   */
   getStatus(options) {
     return this._client._get("/users/me/status", void 0, options);
   }
@@ -862,7 +958,8 @@ var UsersAPI = class {
    * @param {{banned: boolean, reason: string}} params - 理由は10文字以上
    * @returns {Promise<{success: boolean}>}
    */
-  moderateTrust(userId, { banned, reason } = {}) {
+  moderateTrust(userId, params) {
+    const { banned, reason } = params ?? {};
     return this._client._post(`/users/${encodeURIComponent(userId)}/trust-moderation`, { banned, reason });
   }
   /**
@@ -871,7 +968,8 @@ var UsersAPI = class {
    * @param {{noteId: number, reason: string}} params - 理由は10文字以上
    * @returns {Promise<{success: boolean}>}
    */
-  retractNoteOutcome(userId, { noteId, reason } = {}) {
+  retractNoteOutcome(userId, params) {
+    const { noteId, reason } = params ?? {};
     return this._client._post(`/users/${encodeURIComponent(userId)}/note-outcome-retract`, { noteId, reason });
   }
   /**
@@ -910,7 +1008,8 @@ var UsersAPI = class {
    * @param {string|null} [params.cursor=null] - ページネーションカーソル
    * @returns {Promise<{ users: import('../models.js').User[], has_more?: boolean, next_cursor?: string|null }>}
    */
-  search({ query, limit = 20, offset = 0, cursor = null } = {}) {
+  search(params) {
+    const { query, limit = 20, offset = 0, cursor = null } = params ?? {};
     return this._client._get("/users/search", {
       q: query,
       limit,
@@ -936,6 +1035,7 @@ var UsersAPI = class {
    * 複数のユーザー ID からユーザー情報を一括取得します。
    *
    * @param {number[]|string} userIds - ユーザー ID の配列またはカンマ区切り文字列
+   * @param {import('../NyaitterClient.js').RequestOptions} [options]
    * @returns {Promise<{ users: import('../models.js').User[] }>}
    */
   getBatch(userIds, options) {
@@ -944,6 +1044,8 @@ var UsersAPI = class {
   }
   /**
    * `getBatch()` のエイリアスです。
+   * @param {number[]|string} userIds
+   * @param {import('../NyaitterClient.js').RequestOptions} [options]
    */
   getUsers(userIds, options) {
     return this.getBatch(userIds, options);
@@ -1005,6 +1107,7 @@ var UsersAPI = class {
    * @param {object} [params]
    * @param {number} [params.limit=30] - 取得件数
    * @param {number} [params.offset=0] - 取得開始位置
+   * @param {import('../NyaitterClient.js').RequestOptions} [options]
    * @returns {Promise<{ posts: object[], has_more: boolean }>}
    */
   getLikes(userId, { limit = 30, offset = 0 } = {}, options) {
@@ -1017,6 +1120,7 @@ var UsersAPI = class {
    * @param {object} [params]
    * @param {number} [params.limit=30] - 取得件数
    * @param {number} [params.offset=0] - 取得開始位置
+   * @param {import('../NyaitterClient.js').RequestOptions} [options]
    * @returns {Promise<{ posts: object[], has_more: boolean }>}
    */
   getStars(userId, { limit = 30, offset = 0 } = {}, options) {
@@ -1030,6 +1134,7 @@ var UsersAPI = class {
    * @param {number} [params.limit=20] - 取得件数
    * @param {number} [params.offset=0] - 取得開始位置
    * @param {string|null} [params.cursor=null] - ページネーションカーソル
+   * @param {import('../NyaitterClient.js').RequestOptions} [options]
    * @returns {Promise<{ followers: import('../models.js').User[], has_more: boolean, next_cursor?: string|null }>}
    */
   getFollowers(userId, { limit = 20, offset = 0, cursor = null } = {}, options) {
@@ -1047,6 +1152,7 @@ var UsersAPI = class {
    * @param {number} [params.limit=20] - 取得件数
    * @param {number} [params.offset=0] - 取得開始位置
    * @param {string|null} [params.cursor=null] - ページネーションカーソル
+   * @param {import('../NyaitterClient.js').RequestOptions} [options]
    * @returns {Promise<{ following: import('../models.js').User[], has_more: boolean, next_cursor?: string|null }>}
    */
   getFollowing(userId, { limit = 20, offset = 0, cursor = null } = {}, options) {
@@ -1064,6 +1170,7 @@ var UsersAPI = class {
    * @param {number} [params.limit=20] - 取得件数
    * @param {number} [params.offset=0] - 取得開始位置
    * @param {string|null} [params.cursor=null] - ページネーションカーソル
+   * @param {import('../NyaitterClient.js').RequestOptions} [options]
    * @returns {Promise<{ friends: import('../models.js').User[], has_more: boolean, next_cursor?: string|null }>}
    */
   getFriends(userId, { limit = 20, offset = 0, cursor = null } = {}, options) {
@@ -1178,6 +1285,7 @@ var UsersAPI = class {
    * @param {object} params
    * @param {string} [params.name] - 表示名
    * @param {string} [params.me] - 自己紹介文（bioの互換alias。両方指定時はServer側でbioが優先）
+   * @param {string} [params.handleId]
    * @param {string} [params.bio] - 自己紹介文（meの互換alias。両方指定時はServer側でbioが優先）
    * @param {string} [params.headerImage] - ヘッダー画像 URL / データ
    * @param {string} [params.iconData] - アイコン画像データ
@@ -1249,6 +1357,7 @@ var DmAPI = class {
   }
   /**
    * `list()` のエイリアスです。
+   * @param {Parameters<DmAPI['list']>[0]} [params]
    */
   getRooms(params) {
     return this.list(params);
@@ -1269,11 +1378,17 @@ var DmAPI = class {
   getUnreadCounts() {
     return this._client._get("/dm/unread-counts");
   }
-  /** 指定ユーザーの DM 公開鍵を取得します。 */
+  /**
+   * 指定ユーザーの DM 公開鍵を取得します。
+   * @param {number[]|string} [userIds]
+   */
   getKeys(userIds) {
     return this._client._get("/dm/keys", { user_ids: Array.isArray(userIds) ? userIds.join(",") : userIds });
   }
-  /** 自分の DM 公開鍵を登録します。 */
+  /**
+   * 自分の DM 公開鍵を登録します。
+   * @param {string} publicKey
+   */
   setKey(publicKey) {
     return this._client._post("/dm/keys", { public_key: publicKey });
   }
@@ -1297,27 +1412,46 @@ var DmAPI = class {
   issueKeyAnswer() {
     return this._client._post("/dm/keys/challenge/answer");
   }
-  /** 開けたチャレンジの正解を送り、キーコードを証明します。 */
+  /**
+   * 開けたチャレンジの正解を送り、キーコードを証明します。
+   * @param {string} answer
+   */
   proveKey(answer) {
     return this._client._post("/dm/keys/prove", { answer });
   }
-  /** 新しい正解を包んだチャレンジへ差し替えます。 */
+  /**
+   * 新しい正解を包んだチャレンジへ差し替えます。
+   * @param {string} challenge
+   */
   rotateKeyChallenge(challenge) {
     return this._client._post("/dm/keys/challenge", { challenge });
   }
-  /** キーコードを変更します。 */
+  /**
+   * キーコードを変更します。
+   * @param {object} material
+   */
   changeKey(material) {
     return this._client._post("/dm/keys/change", material);
   }
-  /** キーコードと鍵をリセットします。 */
+  /**
+   * キーコードと鍵をリセットします。
+   * @param {object} material
+   */
   resetKey(material) {
     return this._client._post("/dm/keys/reset", material);
   }
-  /** 会話鍵の版と、自分の分の状態を取得します。 */
+  /**
+   * 会話鍵の版と、自分の分の状態を取得します。
+   * @param {string|number} dmId
+   */
   getConversationKeys(dmId) {
     return this._client._get(`/dm/${encodeURIComponent(dmId)}/keys`);
   }
-  /** 指定した版の、自分の分の会話鍵を取得します。 */
+  /**
+   * 指定した版の、自分の分の会話鍵を取得します。
+   * @param {string|number} dmId
+   * @param {number} version
+   */
   getConversationKey(dmId, version) {
     return this._client._get(`/dm/${encodeURIComponent(dmId)}/keys/${encodeURIComponent(version)}`);
   }
@@ -1329,18 +1463,28 @@ var DmAPI = class {
    * @param {number} params.version - 鍵の版
    * @param {Array<object>} params.entries - メンバーごとに包んだ会話鍵
    */
-  setConversationKeys(dmId, { version, entries } = {}) {
+  setConversationKeys(dmId, params) {
+    const { version, entries } = params ?? {};
     return this._client._post(`/dm/${encodeURIComponent(dmId)}/keys`, { version, entries });
   }
-  /** DM を削除します。 */
+  /**
+   * DM を削除します。
+   * @param {string|number} dmId
+   */
   delete(dmId) {
     return this._client._delete(`/dm/${encodeURIComponent(dmId)}`);
   }
-  /** DM の招待を受諾します。 */
+  /**
+   * DM の招待を受諾します。
+   * @param {string|number} dmId
+   */
   accept(dmId) {
     return this._client._post(`/dm/${encodeURIComponent(dmId)}/accept`, {});
   }
-  /** DM の招待を拒否します。 */
+  /**
+   * DM の招待を拒否します。
+   * @param {string|number} dmId
+   */
   decline(dmId) {
     return this._client._post(`/dm/${encodeURIComponent(dmId)}/decline`, {});
   }
@@ -1360,6 +1504,7 @@ var DmAPI = class {
    * @param {string} dmId - DM グループ ID
    * @param {object} [params]
    * @param {number} [params.limit] - 取得するメッセージ数
+   * @param {number} [params.offset]
    * @param {string} [params.before] - このメッセージより前を取得する起点
    * @param {boolean} [params.markRead] - 取得時に既読にする
    * @returns {Promise<{ dm: object[], members: object[], unread_total: number }>}
@@ -1374,6 +1519,8 @@ var DmAPI = class {
   }
   /**
    * `get()` のエイリアスです。
+   * @param {string} dmId
+   * @param {Parameters<DmAPI['get']>[1]} [params]
    */
   getRoom(dmId, params) {
     return this.get(dmId, params);
@@ -1387,7 +1534,8 @@ var DmAPI = class {
    * @param {string} [params.name] - グループ名
    * @returns {Promise<{ dm: object, created: boolean }>}
    */
-  create({ members, title, name } = {}) {
+  create(params) {
+    const { members, title, name } = params ?? {};
     return this._client._post("/dm", {
       member: members,
       title: title !== void 0 ? title : name
@@ -1403,6 +1551,7 @@ var DmAPI = class {
    * @param {number[]} [params.member]
    * @param {number} [params.hostId]
    * @param {object[]} [params.post]
+   * @param {string|null} [params.iconData]
    * @param {string} [params.stateVersion] - 取得した DM の state_version。post を更新するときは必須です。競合時は再取得してください。
    * @returns {Promise<{ dm: object }>}
    */
@@ -1461,6 +1610,28 @@ var DmAPI = class {
     return this._client._delete(`/dm/${encodeURIComponent(dmId)}/messages/${encodeURIComponent(messageId)}`);
   }
   /**
+   * DM メッセージにリアクションを追加します。
+   *
+   * @param {string|number} dmId
+   * @param {string|number} messageId
+   * @param {string} reaction
+   * @returns {Promise<{success: boolean, message_id: string, reactions: {emoji: string, users: number[]}[], reaction_version: number}>}
+   */
+  addReaction(dmId, messageId, reaction) {
+    return this._client._post(`/dm/${encodeURIComponent(dmId)}/messages/${encodeURIComponent(messageId)}/reactions`, { reaction });
+  }
+  /**
+   * DM メッセージのリアクションを解除します。
+   *
+   * @param {string|number} dmId
+   * @param {string|number} messageId
+   * @param {string} reaction
+   * @returns {Promise<{success: boolean, message_id: string, reactions: {emoji: string, users: number[]}[], reaction_version: number}>}
+   */
+  removeReaction(dmId, messageId, reaction) {
+    return this._client._delete(`/dm/${encodeURIComponent(dmId)}/messages/${encodeURIComponent(messageId)}/reactions`, { reaction });
+  }
+  /**
    * DM グループのメッセージを既読にします。
    *
    * @param {string} dmId - DM グループ ID
@@ -1487,6 +1658,7 @@ var CallsAPI = class {
    * @param {object} [params]
    * @param {string} [params.query] - 検索キーワード（最大200文字）
    * @param {number} [params.offset=0] - 取得開始位置
+   * @param {import('../NyaitterClient.js').RequestOptions} [options]
    * @returns {Promise<{ stages: object[], has_more: boolean }>}
    *
    * @example
@@ -1517,21 +1689,22 @@ var CallsAPI = class {
    * @example
    * const { stage } = await client.calls.createStage({ name: 'はじめてのステージ' });
    */
-  createStage({
-    name,
-    description,
-    visibility,
-    group_id,
-    groupId,
-    scheduled_at,
-    scheduledAt,
-    invite_ids,
-    inviteIds,
-    speaker_ids,
-    speakerIds,
-    allow_guest_join,
-    allowGuestJoin
-  } = {}) {
+  createStage(params) {
+    const {
+      name,
+      description,
+      visibility,
+      group_id,
+      groupId,
+      scheduled_at,
+      scheduledAt,
+      invite_ids,
+      inviteIds,
+      speaker_ids,
+      speakerIds,
+      allow_guest_join,
+      allowGuestJoin
+    } = params ?? {};
     return this._client._post("/calls/stages", {
       name,
       description,
@@ -1548,6 +1721,7 @@ var CallsAPI = class {
    * 応答には WebRTC 接続に使う `ice_servers` と `ice_transport_policy` が含まれます。
    *
    * @param {string} id - ステージ ID
+   * @param {import('../NyaitterClient.js').RequestOptions} [options]
    * @returns {Promise<{ stage: object, role: string, guest: boolean, host: object, participants: object[], ice_transport_policy: string, bundle_policy: string, rtcp_mux_policy: string, ice_servers: object[] }>}
    *
    * @example
@@ -1568,6 +1742,7 @@ var CallsAPI = class {
    * @param {number[]} [params.inviteIds]
    * @param {boolean} [params.allow_guest_join] - ゲスト参加を許可するか
    * @param {boolean} [params.allowGuestJoin]
+   * @param {import('../NyaitterClient.js').RequestOptions} [options]
    * @returns {Promise<{ stage: object }>}
    */
   updateStage(id, { status, speaker_ids, speakerIds, invite_ids, inviteIds, allow_guest_join, allowGuestJoin } = {}, options) {
@@ -1583,6 +1758,7 @@ var CallsAPI = class {
    * 戻り値の `space.membership` に自分の参加状態が入ります（未参加のときは含まれません）。
    *
    * @param {string} id - ステージ ID
+   * @param {import('../NyaitterClient.js').RequestOptions} [options]
    * @returns {Promise<{ space: object, channels: object[] }>}
    *
    * @example
@@ -1598,6 +1774,7 @@ var CallsAPI = class {
    * @param {object} [params]
    * @param {'public'|'group'|'private'} [params.visibility] - 公開範囲
    * @param {string|number} [params.groupId] - `visibility` が `'group'` のときの対象グループ ID
+   * @param {import('../NyaitterClient.js').RequestOptions} [options]
    * @returns {Promise<{ space: object }>}
    *
    * @example
@@ -1655,7 +1832,7 @@ var CallsAPI = class {
   /**
    * 参加情報レスポンスから WebRTC 用の ICE 設定を取り出します。
    *
-   * @param {object} info - `getStage()` または `getDmCall()` の戻り値
+   * @param {{ice_servers?: object[], ice_transport_policy?: string, bundle_policy?: string, rtcp_mux_policy?: string}} [info] - `getStage()` または `getDmCall()` の戻り値
    * @returns {{ iceServers: object[], iceTransportPolicy: string, bundlePolicy: string, rtcpMuxPolicy: string }}
    *
    * @example
@@ -1691,8 +1868,9 @@ var ConnectAPI = class {
   getMine({ limit = 50, offset = 0 } = {}) {
     return this._client._get("/connect/instances/mine", { limit, offset });
   }
-  /** @param {{name: string, ref?: string, type?: 'public'|'follower'|'friend'|'invite'|'group', groupId?: string, tags?: string[], memory?: string, maxParticipants?: number}} options - group 種類の場合は groupId も必要です */
-  create({ name, ref, type, groupId, tags, memory, maxParticipants } = {}) {
+  /** @param {{name: string, ref?: string, type?: 'public'|'follower'|'friend'|'invite'|'group', groupId?: string, tags?: string[], memory?: string, maxParticipants?: number}} params - group 種類の場合は groupId も必要です */
+  create(params) {
+    const { name, ref, type, groupId, tags, memory, maxParticipants } = params ?? {};
     return this._client._post("/connect/instances", { name, ref, type, group_id: groupId, tags, memory, max_participants: maxParticipants });
   }
   /** @param {string} instanceId */
@@ -1769,6 +1947,7 @@ var NotificationsAPI = class {
    * @param {string|Date} [params.since] - この日時以降の通知のみ取得
    * @param {string[]} [params.types] - 絞り込む通知の種類
    * @param {number[]} [params.fromUserIds] - 絞り込む送信者ユーザーの ID
+   * @param {import('../NyaitterClient.js').RequestOptions} [options]
    * @returns {Promise<{ notifications: object[], notification_unread_count: number, has_more?: boolean, next_cursor?: string|null }>}
    *
    * @example
@@ -1812,7 +1991,8 @@ var NotificationsAPI = class {
    *   target: { kind: 'post', id: 123 },
    * });
    */
-  create({ recipientId, type, target } = {}) {
+  create(params) {
+    const { recipientId, type, target } = params ?? {};
     return this._client._post("/notifications", {
       recipient_id: recipientId,
       type,
@@ -1849,6 +2029,7 @@ var NotificationsAPI = class {
   /**
    * すべての通知を既読にします。
    *
+   * @param {import('../NyaitterClient.js').RequestOptions} [options]
    * @returns {Promise<{ success: boolean, notification_unread_count: number }>}
    *
    * @example
@@ -1899,7 +2080,7 @@ var GroupsAPI = class {
   /**
    * グループオブジェクトまたはアイコン文字列から、適切なグループアイコン URL を返します。
    *
-   * @param {object|string} group - グループオブジェクトまたはアイコン文字列
+   * @param {Record<string, unknown>|string} group - グループオブジェクトまたはアイコン文字列
    * @returns {string} グループアイコンの URL
    *
    * @example
@@ -1915,6 +2096,7 @@ var GroupsAPI = class {
    * @param {string} [params.query] - 検索キーワード
    * @param {number} [params.limit=20] - 取得件数
    * @param {number} [params.offset=0] - 取得開始位置
+   * @param {import('../NyaitterClient.js').RequestOptions} [options]
    * @returns {Promise<{ groups: object[] }>}
    *
    * @example
@@ -1930,6 +2112,7 @@ var GroupsAPI = class {
    * @param {number} [params.postAsUserId] - 互換用（Serverは無視し、認証中ユーザーの一覧を返します）
    * @param {number} [params.limit=50] - 取得件数
    * @param {number} [params.offset=0] - 取得開始位置
+   * @param {import('../NyaitterClient.js').RequestOptions} [options]
    * @returns {Promise<{ groups: object[], limit: number, offset: number }>}
    */
   listMine({ postAsUserId, limit = 50, offset = 0 } = {}, options) {
@@ -1941,6 +2124,7 @@ var GroupsAPI = class {
   /**
    * 自分に届いているグループ招待一覧を取得します。
    *
+   * @param {{limit?: number, offset?: number}} [params]
    * @returns {Promise<{ invites: Array<{ id: string, group_id: string, inviter_id: number, invitee_id: number, status: string, group: object|null }> }>}
    */
   getInvitesMine({ limit, offset } = {}) {
@@ -1988,7 +2172,8 @@ var GroupsAPI = class {
    *   visibility: 'open',
    * });
    */
-  create({ name, description = "", visibility = "open", iconData, headerImage, category } = {}) {
+  create(params) {
+    const { name, description = "", visibility = "open", iconData, headerImage, category } = params ?? {};
     return this._client._post("/groups", {
       name,
       description,
@@ -2074,7 +2259,7 @@ var GroupsAPI = class {
    * 保留中の参加申請一覧を取得します。
    *
    * @param {string} groupId - グループ ID
-   * @param {{status?: string}} [params]
+   * @param {{status?: string, limit?: number, offset?: number}} [params]
    * @returns {Promise<{ requests: object[] }>}
    */
   getJoinRequests(groupId, { status, limit, offset } = {}) {
@@ -2112,7 +2297,8 @@ var GroupsAPI = class {
    * @param {number} [params.sortOrder=0] - 表示順序
    * @returns {Promise<{ role: object }>}
    */
-  createRole(groupId, { name, permissions, sortOrder = 0 } = {}) {
+  createRole(groupId, params) {
+    const { name, permissions, sortOrder = 0 } = params ?? {};
     return this._client._post(`/groups/${encodeURIComponent(groupId)}/roles`, {
       name,
       permissions,
@@ -2209,6 +2395,7 @@ var GroupsAPI = class {
    * @param {string} [params.subType]
    * @param {string} [params.order]
    * @param {string} [params.mode]
+   * @param {import('../NyaitterClient.js').RequestOptions} [options]
    * @returns {Promise<{ posts: object[], has_next: boolean, next_cursor: any }>}
    */
   getPosts(groupId, { limit = 30, offset = 0, beforeId, cursor, authorId, subType, order, mode } = {}, options) {
@@ -2242,7 +2429,8 @@ var UploadsAPI = class {
    * @param {AbortSignal} [options.signal] - 送信を中断するシグナル
    * @returns {Promise<{id: string, url: string|null, key: string, replaced?: boolean}>}
    */
-  prepare({ fileName, contentType, asUserId, replaceId } = {}, options) {
+  prepare(params, options) {
+    const { fileName, contentType, asUserId, replaceId } = params ?? {};
     return this._client._post("/uploads/prepare", {
       fileName,
       contentType,
@@ -2250,12 +2438,17 @@ var UploadsAPI = class {
       replaceId
     }, void 0, options);
   }
+  /**
+   * @param {string} uploadId
+   * @param {BodyInit|Uint8Array} file
+   * @param {{contentType?: string, asUserId?: number|null, signal?: AbortSignal}} [options]
+   */
   uploadPartResponse(uploadId, file, { contentType = "application/octet-stream", asUserId = null, signal } = {}) {
     return this._client.requestResponse(`/uploads/${encodeURIComponent(uploadId)}`, {
       method: "PUT",
       headers: {
         "Content-Type": contentType,
-        ...Number.isInteger(asUserId) && asUserId > 0 ? { "X-As-User-Id": String(asUserId) } : {}
+        ...typeof asUserId === "number" && Number.isInteger(asUserId) && asUserId > 0 ? { "X-As-User-Id": String(asUserId) } : {}
       },
       body: file,
       signal
@@ -2273,7 +2466,9 @@ var UploadsAPI = class {
    * @param {AbortSignal} [options.signal] - 送信を中断するシグナル
    * @returns {Promise<{ id: string, url: string, contentType: string, size: number }>}
    */
-  async upload({ file, fileName, contentType = "image/png", asUserId } = {}, options) {
+  async upload(params, options) {
+    const { file, fileName, asUserId } = params ?? {};
+    let { contentType = "image/png" } = params ?? {};
     let base64String = "";
     if (typeof file === "string") {
       base64String = file.replace(/^data:[^;]+;base64,/, "").trim();
@@ -2327,6 +2522,7 @@ var UploadsAPI = class {
   /**
    * 自分のストレージ使用状況とファイル一覧を取得します。
    *
+   * @param {{limit?: number, offset?: number}} [params]
    * @returns {Promise<{ limit_mb: number, limit_bytes: number, used_bytes: number, used_percent: number, files: Array<{ id: string, url: string, size: number, lastModified: string }> }>}
    */
   getStorage({ limit, offset } = {}) {
@@ -2440,7 +2636,7 @@ var ReportsAPI = class {
     this._client = client;
   }
   /** 管理者専用。割当済み通報を取得します（`required` 認証だけでなくServer側admin権限が必要）。
-   * @param {{status?: string, limit?: number, offset?: number}} [params]
+   * @param {{status?: string, targetKind?: string, groupId?: string|number, limit?: number, offset?: number}} [params]
    */
   listAssigned({ status, targetKind, groupId, limit = 50, offset = 0 } = {}) {
     return this._client._get("/reports/assigned", { status, target_kind: targetKind, group_id: groupId, limit, offset });
@@ -2451,10 +2647,14 @@ var ReportsAPI = class {
   getAssignedSummary({ status } = {}) {
     return this._client._get("/reports/assigned/summary", { status });
   }
-  /** 管理者専用。report assignment種別により `decision`/`actions` 等のbody要件が異なります。 */
+  /**
+   * 管理者専用。report assignment種別により `decision`/`actions` 等のbody要件が異なります。
+   * @param {string|number} reportId
+   */
   resolve(reportId, body = {}) {
     return this._client._post(`/reports/${encodeURIComponent(reportId)}/resolve`, body);
   }
+  /** @param {string|number} reportId */
   retractTrust(reportId, body = {}) {
     return this._client._post(`/reports/${encodeURIComponent(reportId)}/trust-retract`, body);
   }
@@ -2475,7 +2675,8 @@ var ReportsAPI = class {
    *   description: 'スパム投稿です。',
    * });
    */
-  create({ targetKind, targetId, description, postAsUserId } = {}) {
+  create(params) {
+    const { targetKind, targetId, description, postAsUserId } = params ?? {};
     return this._client._post("/reports", {
       target_kind: targetKind,
       target_id: targetId,
@@ -2514,7 +2715,8 @@ var ReportsAPI = class {
    * @param {string} [params.action] - 実行したアクション
    * @returns {Promise<{ success: boolean, report: object }>}
    */
-  update(reportId, { status, note, action } = {}) {
+  update(reportId, params) {
+    const { status, note, action } = params ?? {};
     return this._client._patch(`/reports/${encodeURIComponent(reportId)}`, {
       status,
       note,
@@ -2573,7 +2775,8 @@ var AppealsAPI = class {
    *   description: '利用規約を再確認しました。凍結解除をお願いいたします。',
    * });
    */
-  create({ description } = {}) {
+  create(params) {
+    const { description } = params ?? {};
     return this._client._post("/appeals", { description });
   }
 };
@@ -2638,7 +2841,8 @@ var ImpostersAPI = class {
    * @example
    * const { imposter } = await client.imposters.create({ name: '広報用インポスター' });
    */
-  create({ name } = {}) {
+  create(params) {
+    const { name } = params ?? {};
     return this._client._post("/imposters", { name });
   }
   /**
@@ -2647,10 +2851,11 @@ var ImpostersAPI = class {
    * @param {number} imposterId - インポスターのユーザー ID
    * @param {object} params
    * @param {number} params.userId - 追加するユーザー ID
-   * @param {'operator'|'manager'} [params.role='operator'] - 権限ロール
+   * @param {'editor'|'manager'} [params.role='editor'] - 権限ロール
    * @returns {Promise<{ imposter: object }>}
    */
-  addMember(imposterId, { userId, role = "operator" } = {}) {
+  addMember(imposterId, params) {
+    const { userId, role = "editor" } = params ?? {};
     return this._client._post(`/imposters/${encodeURIComponent(imposterId)}/members`, {
       user_id: userId,
       role
@@ -2662,10 +2867,11 @@ var ImpostersAPI = class {
    * @param {number} imposterId - インポスターのユーザー ID
    * @param {number} memberId - 運用者のユーザー ID
    * @param {object} params
-   * @param {'operator'|'manager'} params.role - 新しい権限ロール
+   * @param {'editor'|'manager'} params.role - 新しい権限ロール
    * @returns {Promise<{ imposter: object }>}
    */
-  updateMemberRole(imposterId, memberId, { role } = {}) {
+  updateMemberRole(imposterId, memberId, params) {
+    const { role } = params ?? {};
     return this._client._patch(`/imposters/${encodeURIComponent(imposterId)}/members/${encodeURIComponent(memberId)}`, {
       role
     });
@@ -2710,11 +2916,13 @@ var PushAPI = class {
    *
    * @param {object} params
    * @param {PushSubscription|object} params.subscription - ブラウザの PushSubscription オブジェクト
+   * @param {import('../NyaitterClient.js').RequestOptions} [options]
    * @returns {Promise<{ success: boolean }>}
    */
-  subscribe({ subscription } = {}) {
-    const subObj = typeof subscription?.toJSON === "function" ? subscription.toJSON() : subscription;
-    return this._client._post("/push/subscriptions", { subscription: subObj });
+  subscribe(params, options) {
+    const { subscription } = params ?? {};
+    const subObj = subscription && "toJSON" in subscription && typeof subscription.toJSON === "function" ? subscription.toJSON() : subscription;
+    return this._client._post("/push/subscriptions", { subscription: subObj }, void 0, options);
   }
   /**
    * プッシュ通知からの引き継ぎ署名を検証します。
@@ -2726,9 +2934,11 @@ var PushAPI = class {
    * @param {number|string} params.targetId - 引き継ぎ対象の ID
    * @param {number|string} params.exp - 署名の有効期限
    * @param {string} params.signature - HMAC-SHA256 署名
+   * @param {import('../NyaitterClient.js').RequestOptions} [options]
    * @returns {Promise<{ valid: boolean }>}
    */
-  verifyHandoff({ userId, notificationId, type, targetId, exp, signature } = {}) {
+  verifyHandoff(params, options) {
+    const { userId, notificationId, type, targetId, exp, signature } = params ?? {};
     return this._client._post("/push/handoff/verify", {
       user_id: userId,
       notification_id: notificationId,
@@ -2736,16 +2946,17 @@ var PushAPI = class {
       target_id: targetId,
       exp,
       signature
-    });
+    }, void 0, options);
   }
   /**
    * PushSubscription の登録を解除します。
    *
    * @param {string} endpoint - 登録解除する購読エンドポイント URL
+   * @param {import('../NyaitterClient.js').RequestOptions} [options]
    * @returns {Promise<{ success: boolean }>}
    */
-  unsubscribe(endpoint) {
-    return this._client._delete("/push/subscriptions", { endpoint });
+  unsubscribe(endpoint, options) {
+    return this._client._delete("/push/subscriptions", { endpoint }, void 0, options);
   }
 };
 
@@ -2851,18 +3062,30 @@ var SystemAPI = class {
   getOpenApiSpec() {
     return this._client._get("/spec");
   }
+  /** @param {import('../NyaitterClient.js').RequestOptions} [options] */
   getApiSpecResponse(options) {
     return this._getWithFallback("/spec/endpoints", "/api/spec/endpoints", options);
   }
+  /** @param {import('../NyaitterClient.js').RequestOptions} [options] */
   getDocsResponse(options) {
     return this._getWithFallback("/docs", "/api/docs", options);
   }
+  /**
+   * @param {string} docId
+   * @param {import('../NyaitterClient.js').RequestOptions} [options]
+   */
   getDocResponse(docId, options) {
     return this._getWithFallback(`/docs/${encodeURIComponent(docId)}`, `/api/docs/${encodeURIComponent(docId)}`, options);
   }
+  /** @param {import('../NyaitterClient.js').RequestOptions} [options] */
   getRulesResponse(options) {
     return this._client.requestResponse("/rules", options);
   }
+  /**
+   * @param {string} primaryPath
+   * @param {string} fallbackPath
+   * @param {import('../NyaitterClient.js').RequestOptions} [options]
+   */
   async _getWithFallback(primaryPath, fallbackPath, options) {
     const response = await this._client.requestResponse(primaryPath, options);
     return response.ok ? response : this._client.requestResponse(fallbackPath, options);
@@ -2937,27 +3160,37 @@ var NyaitterAuthAPI = class {
   constructor(client) {
     this._client = client;
   }
+  /** @param {string} requestId */
   getRequest(requestId) {
     return this._client._get(`/nyaitter-auth/requests/${encodeURIComponent(requestId)}`);
   }
+  /** @param {object} body */
   approve(body) {
     return this._client._post("/nyaitter-auth/approve", body);
   }
+  /** @param {object} body */
   deny(body) {
     return this._client._post("/nyaitter-auth/deny", body);
   }
+  /** @param {string} requestId */
   autoPass(requestId) {
     return this._client._post("/nyaitter-auth/auto-pass", { request_id: requestId });
   }
   checkGrant(query = {}) {
     return this._client._get("/nyaitter-auth/check-grant", query);
   }
+  /**
+   * @param {string} requestId
+   * @param {import('../NyaitterClient.js').RequestOptions} [options]
+   */
   getRequestResponse(requestId, options) {
     return this._client.requestResponse(`/nyaitter-auth/requests/${encodeURIComponent(requestId)}`, options);
   }
+  /** @param {object} body */
   approveResponse(body) {
     return this._client.requestResponse("/nyaitter-auth/approve", { method: "POST", body });
   }
+  /** @param {object} body */
   denyResponse(body) {
     return this._client.requestResponse("/nyaitter-auth/deny", { method: "POST", body });
   }
@@ -2982,7 +3215,8 @@ var NyaitterAuthAPI = class {
    * });
    * // ユーザーを auth_url へ案内する
    */
-  initiate({ appId, redirectUri, scopes, name, iconUrl, state } = {}) {
+  initiate(params) {
+    const { appId, redirectUri, scopes, name, iconUrl, state } = params ?? {};
     return this._client._post("/nyaitter-auth/initiate", {
       app_id: appId,
       api_token: this._client.getToken(),
@@ -3017,7 +3251,8 @@ var NyaitterAuthAPI = class {
    * });
    * await userClient.posts.create({ content: 'ユーザーとして投稿！' });
    */
-  exchangeToken({ appId, code } = {}) {
+  exchangeToken(params) {
+    const { appId, code } = params ?? {};
     return this._client._post("/nyaitter-auth/token", {
       app_id: appId,
       api_token: this._client.getToken(),
@@ -3093,7 +3328,8 @@ var ExtensionsAPI = class {
    * @param {(string|{scope: string, required?: boolean})[]} [params.scopes] - 要求スコープ
    * @returns {Promise<object>} サーバーの認可リクエスト応答（auth_url 等）
    */
-  initiate({ extensionKey, redirectUri, state, scopes } = {}) {
+  initiate(params) {
+    const { extensionKey, redirectUri, state, scopes } = params ?? {};
     return this._client.request("POST", "/internal/extensions/nyaitter-auth/initiate", {
       headers: this._headers(extensionKey),
       body: { redirect_uri: redirectUri, state, scopes }
@@ -3107,7 +3343,8 @@ var ExtensionsAPI = class {
    * @param {string} params.code - 認可コード
    * @returns {Promise<object>} トークン交換の応答
    */
-  exchangeToken({ extensionKey, code } = {}) {
+  exchangeToken(params) {
+    const { extensionKey, code } = params ?? {};
     return this._client.request("POST", "/internal/extensions/nyaitter-auth/token", {
       headers: this._headers(extensionKey),
       body: { code }
@@ -3122,7 +3359,8 @@ var ExtensionsAPI = class {
    * @param {string} params.accessToken - NyaitterAuth アクセストークン
    * @returns {Promise<{success: boolean, app_id: string, granted_scopes: string[], user: object}>}
    */
-  getUserInfo({ extensionKey, accessToken } = {}) {
+  getUserInfo(params) {
+    const { extensionKey, accessToken } = params ?? {};
     return this._client.request("POST", "/internal/extensions/nyaitter-auth/userinfo", {
       headers: { ...this._headers(extensionKey), Authorization: `Bearer ${accessToken}` },
       body: {}
@@ -3145,9 +3383,9 @@ var TranslateAPI = class {
    * @param {string} [params.sourceLanguage] - 翻訳元の言語コード。省略時は自動で判定されます
    * @returns {Promise<{ translated_text: string, source_language: string|null, target_language: string, cached: boolean }>}
    */
-  translate({ text, targetLanguage, sourceLanguage } = {}) {
-    const body = { text, target_language: targetLanguage };
-    if (sourceLanguage) body.source_language = sourceLanguage;
+  translate(params) {
+    const { text, targetLanguage, sourceLanguage } = params ?? {};
+    const body = { text, target_language: targetLanguage, source_language: sourceLanguage || void 0 };
     return this._client._post("/translate", body);
   }
   /**
@@ -3159,9 +3397,9 @@ var TranslateAPI = class {
    * @param {string} [params.sourceLanguage] - 翻訳元の言語コード。省略時は自動で判定されます
    * @returns {Promise<{ translations: object[] }>}
    */
-  translateMany({ texts, targetLanguage, sourceLanguage } = {}) {
-    const body = { texts, target_language: targetLanguage };
-    if (sourceLanguage) body.source_language = sourceLanguage;
+  translateMany(params) {
+    const { texts, targetLanguage, sourceLanguage } = params ?? {};
+    const body = { texts, target_language: targetLanguage, source_language: sourceLanguage || void 0 };
     return this._client._post("/translate", body);
   }
 };
@@ -3181,7 +3419,8 @@ var DecorationsAPI = class {
    * @param {{ name: string, format: string }[]} params.decorations - 使える装飾の一覧
    * @returns {Promise<{ text: string }>}
    */
-  decorate({ text, direction, decorations } = {}) {
+  decorate(params) {
+    const { text, direction, decorations } = params ?? {};
     return this._client._post("/decorations", { text, direction, decorations });
   }
 };
@@ -3558,7 +3797,11 @@ var RealtimeClient = class {
     this._listeners.get(event)?.delete(handler);
     return this;
   }
-  /** @internal */
+  /**
+   * @internal
+   * @param {string} event
+   * @param {unknown} [data]
+   */
   _emit(event, data) {
     for (const handler of this._listeners.get(event) ?? []) {
       try {
@@ -3582,7 +3825,7 @@ var RealtimeClient = class {
     this._reconnectDelayMs = reconnectDelayMs;
     return this._connect();
   }
-  /** @internal */
+  /** @internal @returns {Promise<void>} */
   _connect() {
     return new Promise((resolve, reject) => {
       const base = this._client._baseUrl.replace(/^http/, "ws");
@@ -3629,11 +3872,12 @@ var RealtimeClient = class {
       }
     });
   }
-  /** @internal */
+  /** @internal @param {unknown} raw */
   _handleMessage(raw) {
     let data;
     try {
-      data = typeof raw === "string" ? JSON.parse(raw) : JSON.parse(raw.toString());
+      if (raw == null) return;
+      data = JSON.parse(raw.toString());
     } catch {
       return;
     }
@@ -3704,7 +3948,7 @@ var RealtimeClient = class {
   }
   /** @internal */
   _stopPing() {
-    clearInterval(this._pingInterval);
+    clearInterval(this._pingInterval ?? void 0);
     this._pingInterval = null;
   }
   /**
@@ -3713,7 +3957,7 @@ var RealtimeClient = class {
    */
   disconnect() {
     this._shouldReconnect = false;
-    clearTimeout(this._reconnectTimer);
+    clearTimeout(this._reconnectTimer ?? void 0);
     this._stopPing();
     this._ws?.close();
     this._ws = null;
@@ -3772,7 +4016,8 @@ var RealtimeClient = class {
    * @example
    * realtime.joinCall({ kind: 'dm', id: 'dm_group_id' });
    */
-  joinCall({ kind, id, requestId, muted, camera } = {}) {
+  joinCall(params) {
+    const { kind, id, requestId, muted, camera } = params ?? {};
     if (!kind || id === void 0 || id === null) throw new Error("kind \u3068 id \u306F\u5FC5\u9808\u3067\u3059\u3002");
     this._callRoom = { kind, id };
     this.send({ type: "call:join", kind, id, request_id: requestId, muted, camera });
@@ -3805,7 +4050,8 @@ var RealtimeClient = class {
    * @param {string|number} [params.kind] - 対象ルームの種類（既定は参加中のルーム）
    * @param {string|number} [params.id] - 対象ルームの ID（既定は参加中のルーム）
    */
-  sendCallSignal({ to, data, kind, id } = {}) {
+  sendCallSignal(params) {
+    const { to, data, kind, id } = params ?? {};
     const room = this._resolveCallRoom({ kind, id });
     this.send({ type: "call:signal", ...room, to, data });
   }
@@ -3839,7 +4085,8 @@ var RealtimeClient = class {
    * @param {string|number} [params.kind]
    * @param {string|number} [params.id]
    */
-  moderateCall({ target, action, kind, id } = {}) {
+  moderateCall(params) {
+    const { target, action, kind, id } = params ?? {};
     const room = this._resolveCallRoom({ kind, id });
     this.send({ type: "call:moderate", ...room, target, action });
   }
@@ -3853,7 +4100,8 @@ var RealtimeClient = class {
    * @param {string|number} [params.kind]
    * @param {string|number} [params.id]
    */
-  setCallScreen({ active, streamId, stream_id, kind, id } = {}) {
+  setCallScreen(params) {
+    const { active, streamId, stream_id, kind, id } = params ?? {};
     const room = this._resolveCallRoom({ kind, id });
     this.send({ type: "call:screen", ...room, active, stream_id: streamId ?? stream_id });
   }
@@ -3865,7 +4113,8 @@ var RealtimeClient = class {
    * @param {string|number} [params.kind]
    * @param {string|number} [params.id]
    */
-  sendCallChat({ text, kind, id } = {}) {
+  sendCallChat(params) {
+    const { text, kind, id } = params ?? {};
     const room = this._resolveCallRoom({ kind, id });
     this.send({ type: "call:chat", ...room, text });
   }
@@ -3877,7 +4126,8 @@ var RealtimeClient = class {
    * @param {string|number} [params.kind]
    * @param {string|number} [params.id]
    */
-  deleteCallChatMessage({ messageId, kind, id } = {}) {
+  deleteCallChatMessage(params) {
+    const { messageId, kind, id } = params ?? {};
     const room = this._resolveCallRoom({ kind, id });
     this.send({ type: "call:chat-delete", ...room, message_id: messageId });
   }
@@ -3900,7 +4150,8 @@ var RealtimeClient = class {
    * @param {string|number} [params.kind]
    * @param {string|number} [params.id]
    */
-  sendCallTranscript({ text, kind, id } = {}) {
+  sendCallTranscript(params) {
+    const { text, kind, id } = params ?? {};
     const room = this._resolveCallRoom({ kind, id });
     this.send({ type: "call:transcript", ...room, text });
   }
@@ -3942,7 +4193,8 @@ var RealtimeClient = class {
    * @param {boolean} [params.muted] - 初期ミュート状態
    * @param {boolean} [params.deafened] - 初期スピーカーオフ状態
    */
-  joinSpaceVoice({ spaceId, channelId, muted, deafened } = {}) {
+  joinSpaceVoice(params) {
+    const { spaceId, channelId, muted, deafened } = params ?? {};
     this.send({
       type: "space:join_voice",
       spaceId: String(spaceId),
@@ -3958,7 +4210,8 @@ var RealtimeClient = class {
    * @param {string|number} params.spaceId - スペース ID
    * @param {string|number} params.channelId - ボイスチャンネル ID
    */
-  leaveSpaceVoice({ spaceId, channelId } = {}) {
+  leaveSpaceVoice(params) {
+    const { spaceId, channelId } = params ?? {};
     this.send({ type: "space:leave_voice", spaceId: String(spaceId), channelId: String(channelId) });
   }
   /**
@@ -3971,7 +4224,8 @@ var RealtimeClient = class {
    * @param {boolean} [params.muted]
    * @param {boolean} [params.deafened]
    */
-  setSpaceVoiceState({ spaceId, channelId, muted, deafened } = {}) {
+  setSpaceVoiceState(params) {
+    const { spaceId, channelId, muted, deafened } = params ?? {};
     this.send({
       type: "space:voice_state",
       spaceId: String(spaceId),
@@ -3990,7 +4244,8 @@ var RealtimeClient = class {
    * @param {string|number} params.toUserId - 送信先のユーザー ID
    * @param {object} params.data - `{ description }` または `{ candidate }`
    */
-  sendSpaceSignal({ spaceId, channelId, toUserId, data } = {}) {
+  sendSpaceSignal(params) {
+    const { spaceId, channelId, toUserId, data } = params ?? {};
     this.send({
       type: "space:signal",
       spaceId: String(spaceId),
@@ -4006,7 +4261,8 @@ var RealtimeClient = class {
    * @param {object} params
    * @param {string} params.instanceId - インスタンス ID
    */
-  joinConnect({ instanceId } = {}) {
+  joinConnect(params) {
+    const { instanceId } = params ?? {};
     this.send({ type: "connect:join", instanceId: String(instanceId) });
   }
   /**
@@ -4015,7 +4271,8 @@ var RealtimeClient = class {
    * @param {object} params
    * @param {string} params.instanceId - インスタンス ID
    */
-  leaveConnect({ instanceId } = {}) {
+  leaveConnect(params) {
+    const { instanceId } = params ?? {};
     this.send({ type: "connect:leave", instanceId: String(instanceId) });
   }
   /**
@@ -4027,7 +4284,8 @@ var RealtimeClient = class {
    * @param {string|number} params.toUserId - 送信先のユーザー ID
    * @param {object} params.data - `{ description }` または `{ candidate }`
    */
-  sendConnectSignal({ instanceId, toUserId, data } = {}) {
+  sendConnectSignal(params) {
+    const { instanceId, toUserId, data } = params ?? {};
     this.send({
       type: "connect:signal",
       instanceId: String(instanceId),
@@ -4047,7 +4305,7 @@ var NyaitterClient = class {
    * @param {typeof fetch|null} [options.fetch] - カスタム fetch 関数
    * @param {any} [options.WebSocket] - カスタム WebSocket クラス
    */
-  constructor({ baseUrl, token = null, extensionKey = null, fetch: customFetch = null, WebSocket: customWebSocket = null } = {}) {
+  constructor({ baseUrl, token = null, extensionKey = null, fetch: customFetch = null, WebSocket: customWebSocket = null } = { baseUrl: "" }) {
     if (!baseUrl) throw new Error("baseUrl \u306F\u5FC5\u9808\u3067\u3059");
     this._baseUrl = baseUrl.replace(/\/+$/, "");
     this._token = token;
@@ -4125,7 +4383,7 @@ var NyaitterClient = class {
   /**
    * ユーザーオブジェクトまたはユーザー ID から、適切なアカウントアイコン URL を返します。
    *
-   * @param {object|number|string} user - ユーザーオブジェクトまたはユーザー ID
+   * @param {Record<string, unknown>|number|string} user - ユーザーオブジェクトまたはユーザー ID
    * @returns {string} アイコンの URL
    */
   getUserIconUrl(user) {
@@ -4134,7 +4392,7 @@ var NyaitterClient = class {
   /**
    * グループオブジェクトまたはアイコン文字列から、適切なグループアイコン URL を返します。
    *
-   * @param {object|string} group - グループオブジェクトまたはアイコン文字列
+   * @param {Record<string, unknown>|string} group - グループオブジェクトまたはアイコン文字列
    * @returns {string} グループアイコンの URL
    */
   getGroupIconUrl(group) {
@@ -4156,12 +4414,7 @@ var NyaitterClient = class {
    *
    * @param {string} method - HTTP メソッド
    * @param {string} path - エンドポイントのパス
-   * @param {object} [options]
-   * @param {any} [options.body] - 送信する JSON ボディ
-   * @param {object} [options.query] - URL クエリパラメータ
-   * @param {Record<string, string>} [options.headers] - 追加ヘッダー
-   * @param {AbortSignal} [options.signal] - 中断シグナル
-   * @param {string} [options.cache] - fetch のキャッシュ指定
+   * @param {RequestOptions} [options]
    * @returns {Promise<any>}
    */
   async request(method, path, { body, query, headers = {}, signal, cache } = {}) {
@@ -4176,8 +4429,8 @@ var NyaitterClient = class {
   /**
    * API リクエストをレスポンス情報付きで送信します。
    * @param {string} methodOrPath HTTP メソッド、または直接指定するエンドポイント
-   * @param {string|object} [pathOrOptions] エンドポイント、または GET 用オプション
-   * @param {object} [requestOptions]
+   * @param {string|(RequestOptions & {method?: string})} [pathOrOptions] エンドポイント、または GET 用オプション
+   * @param {RequestOptions} [requestOptions]
    * @example
    * await client.requestResponse('/api/custom-endpoint');
    * @returns {Promise<Response>}
@@ -4185,7 +4438,7 @@ var NyaitterClient = class {
   async requestResponse(methodOrPath, pathOrOptions = {}, requestOptions = {}) {
     const directEndpoint = typeof pathOrOptions === "object" && pathOrOptions !== null;
     const method = directEndpoint ? pathOrOptions.method || "GET" : methodOrPath;
-    const path = directEndpoint ? methodOrPath : pathOrOptions;
+    const path = typeof pathOrOptions === "string" ? pathOrOptions : methodOrPath;
     const { body, query, headers = {}, signal, cache } = directEndpoint ? pathOrOptions : requestOptions;
     const rawPath = path.startsWith("/") ? path : `/${path}`;
     let url;
@@ -4233,10 +4486,14 @@ var NyaitterClient = class {
       cache: cache ?? "no-store"
     };
     if (body !== void 0) {
-      fetchOptions.body = typeof body === "string" || isBinary ? body : JSON.stringify(body);
+      fetchOptions.body = typeof body === "string" || isBinary ? (
+        /** @type {BodyInit} */
+        body
+      ) : JSON.stringify(body);
     }
     return this._fetch(url.toString(), fetchOptions);
   }
+  /** @param {Response} response */
   async _parseResponse(response) {
     let data;
     const contentType = response.headers?.get?.("content-type") || "";
@@ -4252,23 +4509,52 @@ var NyaitterClient = class {
     }
     return data;
   }
-  /** @internal */
+  /**
+   * @internal
+   * @param {string} path
+   * @param {object} [query]
+   * @param {RequestOptions} [options]
+   */
   _get(path, query, options) {
     return this.request("GET", path, { query, ...options });
   }
-  /** @internal */
+  /**
+   * @internal
+   * @param {string} path
+   * @param {unknown} [body]
+   * @param {object} [query]
+   * @param {RequestOptions} [options]
+   */
   _post(path, body, query, options) {
     return this.request("POST", path, { body, query, ...options });
   }
-  /** @internal */
+  /**
+   * @internal
+   * @param {string} path
+   * @param {unknown} [body]
+   * @param {object} [query]
+   * @param {RequestOptions} [options]
+   */
   _put(path, body, query, options) {
     return this.request("PUT", path, { body, query, ...options });
   }
-  /** @internal */
+  /**
+   * @internal
+   * @param {string} path
+   * @param {unknown} [body]
+   * @param {object} [query]
+   * @param {RequestOptions} [options]
+   */
   _patch(path, body, query, options) {
     return this.request("PATCH", path, { body, query, ...options });
   }
-  /** @internal */
+  /**
+   * @internal
+   * @param {string} path
+   * @param {unknown} [body]
+   * @param {object} [query]
+   * @param {RequestOptions} [options]
+   */
   _delete(path, body, query, options) {
     return this.request("DELETE", path, { body, query, ...options });
   }

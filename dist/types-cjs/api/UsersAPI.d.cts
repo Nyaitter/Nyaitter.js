@@ -1,12 +1,12 @@
 /**
  * ユーザーオブジェクトまたはユーザー ID から、適切なアカウントアイコン URL を生成して返します。
  *
- * @param {object|number|string} user - ユーザーオブジェクトまたはユーザー ID
+ * @param {Record<string, unknown>|number|string} user - ユーザーオブジェクトまたはユーザー ID
  * @param {object} [options]
  * @param {string} [options.baseUrl] - サーバーのベース URL
  * @returns {string} アイコンの URL
  */
-export declare function getUserIconUrl(user: object | number | string, { baseUrl }?: {
+export declare function getUserIconUrl(user: Record<string, unknown> | number | string, { baseUrl }?: {
     baseUrl?: string;
 }): string;
 export declare class UsersAPI {
@@ -16,10 +16,10 @@ export declare class UsersAPI {
     /**
      * ユーザーオブジェクトまたはユーザー ID から、適切なアカウントアイコン URL を返します。
      *
-     * @param {object|number|string} user - ユーザーオブジェクトまたはユーザー ID
+     * @param {Record<string, unknown>|number|string} user - ユーザーオブジェクトまたはユーザー ID
      * @returns {string} アイコンの URL
      */
-    getIconUrl(user: object | number | string): string;
+    getIconUrl(user: Record<string, unknown> | number | string): string;
     /**
      * ユーザー ID でプロフィールを取得します。
      *
@@ -32,34 +32,53 @@ export declare class UsersAPI {
     /**
      * ログイン中のユーザー情報を取得します。
      *
+     * @param {import('../NyaitterClient.cjs').RequestOptions} [options]
      * @returns {Promise<{ user: import('../models.cjs').User, isBot: boolean, tokenType: string }>}
      */
-    getMe(options: any): Promise<{
+    getMe(options?: import('../NyaitterClient.cjs').RequestOptions): Promise<{
         user: import('../models.cjs').User;
         isBot: boolean;
         tokenType: string;
     }>;
-    getScheduled(userId: any, { limit, offset }: {
-        limit?: number | undefined;
-        offset?: number | undefined;
-    } | undefined, options: any): Promise<any>;
-    /** 管理者専用。対象ユーザーの管理ステータスを取得します。 */
-    getUserStatus(userId: any): Promise<any>;
-    /** 管理者専用。対象ユーザーの管理ステータスを更新します。 */
-    updateUserStatus(userId: any, body?: {}): Promise<any>;
-    /** 管理者専用。対象ユーザーの管理属性を更新します。 */
-    updateUser(userId: any, body?: {}): Promise<any>;
+    /**
+     * @param {string|number} userId
+     * @param {{limit?: number, offset?: number}} [params]
+     * @param {import('../NyaitterClient.cjs').RequestOptions} [options]
+     */
+    getScheduled(userId: string | number, { limit, offset }?: {
+        limit?: number;
+        offset?: number;
+    }, options?: import('../NyaitterClient.cjs').RequestOptions): Promise<any>;
+    /**
+     * 管理者専用。対象ユーザーの管理ステータスを取得します。
+     * @param {string|number} userId
+     */
+    getUserStatus(userId: string | number): Promise<any>;
+    /**
+     * 管理者専用。対象ユーザーの管理ステータスを更新します。
+     * @param {string|number} userId
+     */
+    updateUserStatus(userId: string | number, body?: {}): Promise<any>;
+    /**
+     * 管理者専用。対象ユーザーの管理属性を更新します。
+     * @param {string|number} userId
+     */
+    updateUser(userId: string | number, body?: {}): Promise<any>;
     prepareAccountDeletion(): Promise<any>;
-    deleteAccount(confirmationToken: any): Promise<any>;
-    /** @returns {Promise<import('../models.cjs').UserStatus>} */
-    getStatus(options: any): Promise<import('../models.cjs').UserStatus>;
+    /** @param {string} confirmationToken */
+    deleteAccount(confirmationToken: string): Promise<any>;
+    /**
+     * @param {import('../NyaitterClient.cjs').RequestOptions} [options]
+     * @returns {Promise<import('../models.cjs').UserStatus>}
+     */
+    getStatus(options?: import('../NyaitterClient.cjs').RequestOptions): Promise<import('../models.cjs').UserStatus>;
     /**
      * 管理者が利用制限を指定・解除します。
      * @param {number|string} userId
      * @param {{banned: boolean, reason: string}} params - 理由は10文字以上
      * @returns {Promise<{success: boolean}>}
      */
-    moderateTrust(userId: number | string, { banned, reason }?: {
+    moderateTrust(userId: number | string, params: {
         banned: boolean;
         reason: string;
     }): Promise<{
@@ -71,7 +90,7 @@ export declare class UsersAPI {
      * @param {{noteId: number, reason: string}} params - 理由は10文字以上
      * @returns {Promise<{success: boolean}>}
      */
-    retractNoteOutcome(userId: number | string, { noteId, reason }?: {
+    retractNoteOutcome(userId: number | string, params: {
         noteId: number;
         reason: string;
     }): Promise<{
@@ -96,7 +115,7 @@ export declare class UsersAPI {
      * @param {string|null} [params.cursor=null] - ページネーションカーソル
      * @returns {Promise<{ users: import('../models.cjs').User[], has_more?: boolean, next_cursor?: string|null }>}
      */
-    search({ query, limit, offset, cursor }?: {
+    search(params: {
         query: string;
         limit?: number;
         offset?: number;
@@ -125,15 +144,18 @@ export declare class UsersAPI {
      * 複数のユーザー ID からユーザー情報を一括取得します。
      *
      * @param {number[]|string} userIds - ユーザー ID の配列またはカンマ区切り文字列
+     * @param {import('../NyaitterClient.cjs').RequestOptions} [options]
      * @returns {Promise<{ users: import('../models.cjs').User[] }>}
      */
-    getBatch(userIds: number[] | string, options: any): Promise<{
+    getBatch(userIds: number[] | string, options?: import('../NyaitterClient.cjs').RequestOptions): Promise<{
         users: import('../models.cjs').User[];
     }>;
     /**
      * `getBatch()` のエイリアスです。
+     * @param {number[]|string} userIds
+     * @param {import('../NyaitterClient.cjs').RequestOptions} [options]
      */
-    getUsers(userIds: any, options: any): Promise<{
+    getUsers(userIds: number[] | string, options?: import('../NyaitterClient.cjs').RequestOptions): Promise<{
         users: import('../models.cjs').User[];
     }>;
     /**
@@ -202,12 +224,13 @@ export declare class UsersAPI {
      * @param {object} [params]
      * @param {number} [params.limit=30] - 取得件数
      * @param {number} [params.offset=0] - 取得開始位置
+     * @param {import('../NyaitterClient.cjs').RequestOptions} [options]
      * @returns {Promise<{ posts: object[], has_more: boolean }>}
      */
     getLikes(userId: number, { limit, offset }?: {
         limit?: number;
         offset?: number;
-    }, options: any): Promise<{
+    }, options?: import('../NyaitterClient.cjs').RequestOptions): Promise<{
         posts: object[];
         has_more: boolean;
     }>;
@@ -218,12 +241,13 @@ export declare class UsersAPI {
      * @param {object} [params]
      * @param {number} [params.limit=30] - 取得件数
      * @param {number} [params.offset=0] - 取得開始位置
+     * @param {import('../NyaitterClient.cjs').RequestOptions} [options]
      * @returns {Promise<{ posts: object[], has_more: boolean }>}
      */
     getStars(userId: number, { limit, offset }?: {
         limit?: number;
         offset?: number;
-    }, options: any): Promise<{
+    }, options?: import('../NyaitterClient.cjs').RequestOptions): Promise<{
         posts: object[];
         has_more: boolean;
     }>;
@@ -235,13 +259,14 @@ export declare class UsersAPI {
      * @param {number} [params.limit=20] - 取得件数
      * @param {number} [params.offset=0] - 取得開始位置
      * @param {string|null} [params.cursor=null] - ページネーションカーソル
+     * @param {import('../NyaitterClient.cjs').RequestOptions} [options]
      * @returns {Promise<{ followers: import('../models.cjs').User[], has_more: boolean, next_cursor?: string|null }>}
      */
     getFollowers(userId: number, { limit, offset, cursor }?: {
         limit?: number;
         offset?: number;
         cursor?: string | null;
-    }, options: any): Promise<{
+    }, options?: import('../NyaitterClient.cjs').RequestOptions): Promise<{
         followers: import('../models.cjs').User[];
         has_more: boolean;
         next_cursor?: string | null;
@@ -254,13 +279,14 @@ export declare class UsersAPI {
      * @param {number} [params.limit=20] - 取得件数
      * @param {number} [params.offset=0] - 取得開始位置
      * @param {string|null} [params.cursor=null] - ページネーションカーソル
+     * @param {import('../NyaitterClient.cjs').RequestOptions} [options]
      * @returns {Promise<{ following: import('../models.cjs').User[], has_more: boolean, next_cursor?: string|null }>}
      */
     getFollowing(userId: number, { limit, offset, cursor }?: {
         limit?: number;
         offset?: number;
         cursor?: string | null;
-    }, options: any): Promise<{
+    }, options?: import('../NyaitterClient.cjs').RequestOptions): Promise<{
         following: import('../models.cjs').User[];
         has_more: boolean;
         next_cursor?: string | null;
@@ -273,13 +299,14 @@ export declare class UsersAPI {
      * @param {number} [params.limit=20] - 取得件数
      * @param {number} [params.offset=0] - 取得開始位置
      * @param {string|null} [params.cursor=null] - ページネーションカーソル
+     * @param {import('../NyaitterClient.cjs').RequestOptions} [options]
      * @returns {Promise<{ friends: import('../models.cjs').User[], has_more: boolean, next_cursor?: string|null }>}
      */
     getFriends(userId: number, { limit, offset, cursor }?: {
         limit?: number;
         offset?: number;
         cursor?: string | null;
-    }, options: any): Promise<{
+    }, options?: import('../NyaitterClient.cjs').RequestOptions): Promise<{
         friends: import('../models.cjs').User[];
         has_more: boolean;
         next_cursor?: string | null;
@@ -411,6 +438,7 @@ export declare class UsersAPI {
      * @param {object} params
      * @param {string} [params.name] - 表示名
      * @param {string} [params.me] - 自己紹介文（bioの互換alias。両方指定時はServer側でbioが優先）
+     * @param {string} [params.handleId]
      * @param {string} [params.bio] - 自己紹介文（meの互換alias。両方指定時はServer側でbioが優先）
      * @param {string} [params.headerImage] - ヘッダー画像 URL / データ
      * @param {string} [params.iconData] - アイコン画像データ
@@ -420,6 +448,7 @@ export declare class UsersAPI {
     updateProfile({ name, me, bio, headerImage, iconData, settings, handleId }?: {
         name?: string;
         me?: string;
+        handleId?: string;
         bio?: string;
         headerImage?: string;
         iconData?: string;

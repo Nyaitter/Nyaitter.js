@@ -17,22 +17,34 @@ export class SystemAPI {
     return this._client._get('/spec');
   }
 
+  /** @param {import('../NyaitterClient.js').RequestOptions} [options] */
   getApiSpecResponse(options) {
     return this._getWithFallback('/spec/endpoints', '/api/spec/endpoints', options);
   }
 
+  /** @param {import('../NyaitterClient.js').RequestOptions} [options] */
   getDocsResponse(options) {
     return this._getWithFallback('/docs', '/api/docs', options);
   }
 
+  /**
+   * @param {string} docId
+   * @param {import('../NyaitterClient.js').RequestOptions} [options]
+   */
   getDocResponse(docId, options) {
     return this._getWithFallback(`/docs/${encodeURIComponent(docId)}`, `/api/docs/${encodeURIComponent(docId)}`, options);
   }
 
+  /** @param {import('../NyaitterClient.js').RequestOptions} [options] */
   getRulesResponse(options) {
     return this._client.requestResponse('/rules', options);
   }
 
+  /**
+   * @param {string} primaryPath
+   * @param {string} fallbackPath
+   * @param {import('../NyaitterClient.js').RequestOptions} [options]
+   */
   async _getWithFallback(primaryPath, fallbackPath, options) {
     const response = await this._client.requestResponse(primaryPath, options);
     return response.ok ? response : this._client.requestResponse(fallbackPath, options);

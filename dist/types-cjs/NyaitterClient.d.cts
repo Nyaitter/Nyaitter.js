@@ -40,6 +40,21 @@ import { TranslateAPI } from './api/TranslateAPI.cjs';
 import { DecorationsAPI } from './api/DecorationsAPI.cjs';
 import { HubAPI } from './api/HubAPI.cjs';
 import { RealtimeClient } from './RealtimeClient.cjs';
+export type RequestOptions = {
+    body?: unknown;
+    query?: object;
+    headers?: Record<string, string>;
+    signal?: AbortSignal;
+    cache?: RequestCache;
+};
+/**
+ * @typedef {object} RequestOptions
+ * @property {unknown} [body]
+ * @property {object} [query]
+ * @property {Record<string, string>} [headers]
+ * @property {AbortSignal} [signal]
+ * @property {RequestCache} [cache]
+ */
 export declare class NyaitterClient {
     _baseUrl: string;
     _token: string | null;
@@ -122,17 +137,17 @@ export declare class NyaitterClient {
     /**
      * ユーザーオブジェクトまたはユーザー ID から、適切なアカウントアイコン URL を返します。
      *
-     * @param {object|number|string} user - ユーザーオブジェクトまたはユーザー ID
+     * @param {Record<string, unknown>|number|string} user - ユーザーオブジェクトまたはユーザー ID
      * @returns {string} アイコンの URL
      */
-    getUserIconUrl(user: object | number | string): string;
+    getUserIconUrl(user: Record<string, unknown> | number | string): string;
     /**
      * グループオブジェクトまたはアイコン文字列から、適切なグループアイコン URL を返します。
      *
-     * @param {object|string} group - グループオブジェクトまたはアイコン文字列
+     * @param {Record<string, unknown>|string} group - グループオブジェクトまたはアイコン文字列
      * @returns {string} グループアイコンの URL
      */
-    getGroupIconUrl(group: object | string): string;
+    getGroupIconUrl(group: Record<string, unknown> | string): string;
     /**
      * リアルタイムイベントを受信するためのクライアントを作成します。
      *
@@ -150,42 +165,63 @@ export declare class NyaitterClient {
      *
      * @param {string} method - HTTP メソッド
      * @param {string} path - エンドポイントのパス
-     * @param {object} [options]
-     * @param {any} [options.body] - 送信する JSON ボディ
-     * @param {object} [options.query] - URL クエリパラメータ
-     * @param {Record<string, string>} [options.headers] - 追加ヘッダー
-     * @param {AbortSignal} [options.signal] - 中断シグナル
-     * @param {string} [options.cache] - fetch のキャッシュ指定
+     * @param {RequestOptions} [options]
      * @returns {Promise<any>}
      */
-    request(method: string, path: string, { body, query, headers, signal, cache }?: {
-        body?: any;
-        query?: object;
-        headers?: Record<string, string>;
-        signal?: AbortSignal;
-        cache?: string;
-    }): Promise<any>;
+    request(method: string, path: string, { body, query, headers, signal, cache }?: RequestOptions): Promise<any>;
     /**
      * API リクエストをレスポンス情報付きで送信します。
      * @param {string} methodOrPath HTTP メソッド、または直接指定するエンドポイント
-     * @param {string|object} [pathOrOptions] エンドポイント、または GET 用オプション
-     * @param {object} [requestOptions]
+     * @param {string|(RequestOptions & {method?: string})} [pathOrOptions] エンドポイント、または GET 用オプション
+     * @param {RequestOptions} [requestOptions]
      * @example
      * await client.requestResponse('/api/custom-endpoint');
      * @returns {Promise<Response>}
      */
-    requestResponse(methodOrPath: string, pathOrOptions?: string | object, requestOptions?: object): Promise<Response>;
-    _parseResponse(response: any): Promise<any>;
-    /** @internal */
-    _get(path: any, query: any, options: any): Promise<any>;
-    /** @internal */
-    _post(path: any, body: any, query: any, options: any): Promise<any>;
-    /** @internal */
-    _put(path: any, body: any, query: any, options: any): Promise<any>;
-    /** @internal */
-    _patch(path: any, body: any, query: any, options: any): Promise<any>;
-    /** @internal */
-    _delete(path: any, body: any, query: any, options: any): Promise<any>;
+    requestResponse(methodOrPath: string, pathOrOptions?: string | (RequestOptions & {
+        method?: string;
+    }), requestOptions?: RequestOptions): Promise<Response>;
+    /** @param {Response} response */
+    _parseResponse(response: Response): Promise<any>;
+    /**
+     * @internal
+     * @param {string} path
+     * @param {object} [query]
+     * @param {RequestOptions} [options]
+     */
+    _get(path: string, query?: object, options?: RequestOptions): Promise<any>;
+    /**
+     * @internal
+     * @param {string} path
+     * @param {unknown} [body]
+     * @param {object} [query]
+     * @param {RequestOptions} [options]
+     */
+    _post(path: string, body?: unknown, query?: object, options?: RequestOptions): Promise<any>;
+    /**
+     * @internal
+     * @param {string} path
+     * @param {unknown} [body]
+     * @param {object} [query]
+     * @param {RequestOptions} [options]
+     */
+    _put(path: string, body?: unknown, query?: object, options?: RequestOptions): Promise<any>;
+    /**
+     * @internal
+     * @param {string} path
+     * @param {unknown} [body]
+     * @param {object} [query]
+     * @param {RequestOptions} [options]
+     */
+    _patch(path: string, body?: unknown, query?: object, options?: RequestOptions): Promise<any>;
+    /**
+     * @internal
+     * @param {string} path
+     * @param {unknown} [body]
+     * @param {object} [query]
+     * @param {RequestOptions} [options]
+     */
+    _delete(path: string, body?: unknown, query?: object, options?: RequestOptions): Promise<any>;
 }
 /**
  * Nyaitter API のエラーを表す例外クラスです。

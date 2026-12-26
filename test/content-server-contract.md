@@ -16,6 +16,7 @@
 | POST `/hydrate` (posts, optional) | `posts.hydrate` | `{post_ids}` → `{posts}` |
 | POST `/metrics` (posts, optional) | `posts.getMetrics` | `{post_ids}` → `{metrics}` |
 | GET `/:id/thread` (posts, optional) | `posts.getThread` | limit/offset。 |
+| POST `/:id/detail-view` (posts, optional) | `posts.trackDetailView` | 204。 |
 | GET `/:id` (posts, optional) | `posts.get` | `{post}` |
 | GET `/:id/replies` (posts, optional) | `posts.getReplies` | limit/offset/cursor/order（latest/popular）。 |
 | GET `/:id/related` (posts, optional) | `posts.getRelated` | limit/offset。`{posts, has_more}` |

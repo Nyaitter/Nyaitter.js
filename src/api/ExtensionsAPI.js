@@ -34,7 +34,8 @@ export class ExtensionsAPI {
    * @param {(string|{scope: string, required?: boolean})[]} [params.scopes] - 要求スコープ
    * @returns {Promise<object>} サーバーの認可リクエスト応答（auth_url 等）
    */
-  initiate({ extensionKey, redirectUri, state, scopes } = {}) {
+  initiate(params) {
+    const { extensionKey, redirectUri, state, scopes } = params ?? {};
     return this._client.request('POST', '/internal/extensions/nyaitter-auth/initiate', {
       headers: this._headers(extensionKey),
       body: { redirect_uri: redirectUri, state, scopes },
@@ -49,7 +50,8 @@ export class ExtensionsAPI {
    * @param {string} params.code - 認可コード
    * @returns {Promise<object>} トークン交換の応答
    */
-  exchangeToken({ extensionKey, code } = {}) {
+  exchangeToken(params) {
+    const { extensionKey, code } = params ?? {};
     return this._client.request('POST', '/internal/extensions/nyaitter-auth/token', {
       headers: this._headers(extensionKey),
       body: { code },
@@ -65,7 +67,8 @@ export class ExtensionsAPI {
    * @param {string} params.accessToken - NyaitterAuth アクセストークン
    * @returns {Promise<{success: boolean, app_id: string, granted_scopes: string[], user: object}>}
    */
-  getUserInfo({ extensionKey, accessToken } = {}) {
+  getUserInfo(params) {
+    const { extensionKey, accessToken } = params ?? {};
     return this._client.request('POST', '/internal/extensions/nyaitter-auth/userinfo', {
       headers: { ...this._headers(extensionKey), Authorization: `Bearer ${accessToken}` },
       body: {},

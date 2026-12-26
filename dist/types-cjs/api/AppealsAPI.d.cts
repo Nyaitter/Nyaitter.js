@@ -38,7 +38,7 @@ export declare class AppealsAPI {
      *   description: '利用規約を再確認しました。凍結解除をお願いいたします。',
      * });
      */
-    create({ description }?: {
+    create(params: {
         description: string;
     }): Promise<{
         appeal: object;

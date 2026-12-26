@@ -15,7 +15,7 @@ export declare class DecorationsAPI {
      * @param {{ name: string, format: string }[]} params.decorations - 使える装飾の一覧
      * @returns {Promise<{ text: string }>}
      */
-    decorate({ text, direction, decorations }?: {
+    decorate(params: {
         text: string;
         direction: string;
         decorations: {

@@ -7,7 +7,7 @@ import path from 'node:path';
 import { NyaitterClient, NyaitterError } from '../src/index.js';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
-const expectedCounts = { posts: 26, groups: 23, notes: 7 };
+const routeFamilies = ['posts', 'groups', 'notes'];
 
 function registrations(source) {
   const rows = [];
@@ -25,17 +25,12 @@ function registrations(source) {
 test('content SDK contract documents exactly every current Server registration', async (t) => {
   if (!existsSync(path.join(root, 'Server/server/routes/posts.js'))) { t.skip('Server repository (../Server) not found next to nyaitter.js'); return; }
   const doc = await readFile(new URL('./content-server-contract.md', import.meta.url), 'utf8');
-  for (const [name, count] of Object.entries(expectedCounts)) {
+  const rows = [...doc.matchAll(/^\| (GET|POST|PUT|PATCH|DELETE) `([^`]+)` \(([^,]+), ([^)]+)\)/gm)];
+  for (const name of routeFamilies) {
     const source = await readFile(path.join(root, 'Server/server/routes', `${name}.js`), 'utf8');
-    const routes = registrations(source);
-    assert.equal(routes.length, count, `${name} route count changed; update contract table`);
-    for (const registration of routes) {
-      const [method, route] = registration.split(' ');
-      assert.ok(doc.includes(`| ${method} \`${route}\` (${name},`), `contract table missing ${name}: ${registration}`);
-    }
-    const api = await readFile(new URL(`../src/api/${name === 'posts' ? 'PostsAPI' : name === 'groups' ? 'GroupsAPI' : 'NotesAPI'}.js`, import.meta.url), 'utf8');
-    assert.ok(api.length > 0);
-    assert.ok(doc.includes(`(${name},`), `contract table must enumerate ${name}`);
+    const documented = rows.filter(row => row[3] === name)
+      .map(([, method, route, , auth]) => `${method} ${route} ${auth}`);
+    assert.deepEqual(documented.sort(), registrations(source).sort(), `${name} routes must match the contract table`);
   }
 });
 

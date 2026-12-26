@@ -43,14 +43,13 @@ test('DM: routes used by current SDK methods exist on Server; legacy-only routes
     'GET /dm/keys', 'POST /dm/keys', 'POST /dm', 'GET /dm/:param',
     'PUT /dm/:param', 'DELETE /dm/:param',
     'PATCH /dm/:param/messages/:param', 'DELETE /dm/:param/messages/:param',
+    'POST /dm/:param/messages/:param/reactions',
+    'DELETE /dm/:param/messages/:param/reactions',
     'POST /dm/:param/messages', 'POST /dm/:param/accept',
     'POST /dm/:param/decline', 'POST /dm/:param/read', 'POST /dm/:param/leave',
   ]) assert.ok(routes.includes(route), `Server is missing DM route ${route}`);
-  // The removed DmAPI.addMember/removeMember/addReaction/removeReaction targeted these.
   for (const route of [
     'POST /dm/:param/members', 'DELETE /dm/:param/members/:param',
-    'POST /dm/:param/messages/:param/reactions',
-    'DELETE /dm/:param/messages/:param/reactions',
   ]) assert.ok(!routes.includes(route), `Server unexpectedly has legacy DM route ${route}`);
 });
 
@@ -108,7 +107,7 @@ test('removed legacy compatibility methods are absent from the client surface (0
   });
   const removed = {
     auth: ['login', 'register', 'checkScratch', 'linkScratch', 'linkAccount', 'setup2FA', 'verify2FA', 'disable2FA', 'startExternalAuth', 'confirmExternalAuth', 'completeExternalAuth', 'requestAccountDeletion', 'cancelAccountDeletion'],
-    dm: ['addMember', 'removeMember', 'addReaction', 'removeReaction'],
+    dm: ['addMember', 'removeMember'],
     users: ['getReplies', 'pinPost', 'unpinPost'],
     verification: ['list', 'get', 'update'],
     posts: ['getByTag', 'getLiked', 'getStarred', 'getReactions', 'markAsRead'],

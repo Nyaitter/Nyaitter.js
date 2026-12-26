@@ -7,10 +7,12 @@ export declare class ReportsAPI {
     /** @param {import('../NyaitterClient.cjs').NyaitterClient} client */
     constructor(client: import('../NyaitterClient.cjs').NyaitterClient);
     /** 管理者専用。割当済み通報を取得します（`required` 認証だけでなくServer側admin権限が必要）。
-     * @param {{status?: string, limit?: number, offset?: number}} [params]
+     * @param {{status?: string, targetKind?: string, groupId?: string|number, limit?: number, offset?: number}} [params]
      */
     listAssigned({ status, targetKind, groupId, limit, offset }?: {
         status?: string;
+        targetKind?: string;
+        groupId?: string | number;
         limit?: number;
         offset?: number;
     }): Promise<any>;
@@ -20,9 +22,13 @@ export declare class ReportsAPI {
     getAssignedSummary({ status }?: {
         status?: string;
     }): Promise<any>;
-    /** 管理者専用。report assignment種別により `decision`/`actions` 等のbody要件が異なります。 */
-    resolve(reportId: any, body?: {}): Promise<any>;
-    retractTrust(reportId: any, body?: {}): Promise<any>;
+    /**
+     * 管理者専用。report assignment種別により `decision`/`actions` 等のbody要件が異なります。
+     * @param {string|number} reportId
+     */
+    resolve(reportId: string | number, body?: {}): Promise<any>;
+    /** @param {string|number} reportId */
+    retractTrust(reportId: string | number, body?: {}): Promise<any>;
     /**
      * 不適切な投稿またはユーザーを通報・報告します。
      *
@@ -40,7 +46,7 @@ export declare class ReportsAPI {
      *   description: 'スパム投稿です。',
      * });
      */
-    create({ targetKind, targetId, description, postAsUserId }?: {
+    create(params: {
         targetKind: 'post' | 'user';
         targetId: number | string;
         description: string;
@@ -93,7 +99,7 @@ export declare class ReportsAPI {
      * @param {string} [params.action] - 実行したアクション
      * @returns {Promise<{ success: boolean, report: object }>}
      */
-    update(reportId: number, { status, note, action }?: {
+    update(reportId: number, params: {
         status: string;
         note?: string;
         action?: string;

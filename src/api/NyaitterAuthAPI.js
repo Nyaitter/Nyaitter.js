@@ -17,20 +17,30 @@ export class NyaitterAuthAPI {
     this._client = client;
   }
 
+  /** @param {string} requestId */
   getRequest(requestId) { return this._client._get(`/nyaitter-auth/requests/${encodeURIComponent(requestId)}`); }
+  /** @param {object} body */
   approve(body) { return this._client._post('/nyaitter-auth/approve', body); }
+  /** @param {object} body */
   deny(body) { return this._client._post('/nyaitter-auth/deny', body); }
+  /** @param {string} requestId */
   autoPass(requestId) { return this._client._post('/nyaitter-auth/auto-pass', { request_id: requestId }); }
   checkGrant(query = {}) { return this._client._get('/nyaitter-auth/check-grant', query); }
 
+  /**
+   * @param {string} requestId
+   * @param {import('../NyaitterClient.js').RequestOptions} [options]
+   */
   getRequestResponse(requestId, options) {
     return this._client.requestResponse(`/nyaitter-auth/requests/${encodeURIComponent(requestId)}`, options);
   }
 
+  /** @param {object} body */
   approveResponse(body) {
     return this._client.requestResponse('/nyaitter-auth/approve', { method: 'POST', body });
   }
 
+  /** @param {object} body */
   denyResponse(body) {
     return this._client.requestResponse('/nyaitter-auth/deny', { method: 'POST', body });
   }
@@ -56,7 +66,8 @@ export class NyaitterAuthAPI {
    * });
    * // ユーザーを auth_url へ案内する
    */
-  initiate({ appId, redirectUri, scopes, name, iconUrl, state } = {}) {
+  initiate(params) {
+    const { appId, redirectUri, scopes, name, iconUrl, state } = params ?? {};
     return this._client._post('/nyaitter-auth/initiate', {
       app_id: appId,
       api_token: this._client.getToken(),
@@ -92,7 +103,8 @@ export class NyaitterAuthAPI {
    * });
    * await userClient.posts.create({ content: 'ユーザーとして投稿！' });
    */
-  exchangeToken({ appId, code } = {}) {
+  exchangeToken(params) {
+    const { appId, code } = params ?? {};
     return this._client._post('/nyaitter-auth/token', {
       app_id: appId,
       api_token: this._client.getToken(),

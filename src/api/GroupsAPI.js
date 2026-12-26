@@ -1,7 +1,7 @@
 /**
  * グループオブジェクトまたはアイコンデータから、適切なグループアイコン URL を生成して返します。
  *
- * @param {object|string} group - グループオブジェクトまたはアイコン文字列
+ * @param {Record<string, unknown>|string} group - グループオブジェクトまたはアイコン文字列
  * @param {object} [options]
  * @param {string} [options.baseUrl] - サーバーのベース URL
  * @returns {string} グループアイコンの URL
@@ -40,7 +40,7 @@ export class GroupsAPI {
   /**
    * グループオブジェクトまたはアイコン文字列から、適切なグループアイコン URL を返します。
    *
-   * @param {object|string} group - グループオブジェクトまたはアイコン文字列
+   * @param {Record<string, unknown>|string} group - グループオブジェクトまたはアイコン文字列
    * @returns {string} グループアイコンの URL
    *
    * @example
@@ -57,6 +57,7 @@ export class GroupsAPI {
    * @param {string} [params.query] - 検索キーワード
    * @param {number} [params.limit=20] - 取得件数
    * @param {number} [params.offset=0] - 取得開始位置
+   * @param {import('../NyaitterClient.js').RequestOptions} [options]
    * @returns {Promise<{ groups: object[] }>}
    *
    * @example
@@ -73,6 +74,7 @@ export class GroupsAPI {
    * @param {number} [params.postAsUserId] - 互換用（Serverは無視し、認証中ユーザーの一覧を返します）
    * @param {number} [params.limit=50] - 取得件数
    * @param {number} [params.offset=0] - 取得開始位置
+   * @param {import('../NyaitterClient.js').RequestOptions} [options]
    * @returns {Promise<{ groups: object[], limit: number, offset: number }>}
    */
   listMine({ postAsUserId, limit = 50, offset = 0 } = {}, options) {
@@ -85,6 +87,7 @@ export class GroupsAPI {
   /**
    * 自分に届いているグループ招待一覧を取得します。
    *
+   * @param {{limit?: number, offset?: number}} [params]
    * @returns {Promise<{ invites: Array<{ id: string, group_id: string, inviter_id: number, invitee_id: number, status: string, group: object|null }> }>}
    */
   getInvitesMine({ limit, offset } = {}) {
@@ -135,7 +138,8 @@ export class GroupsAPI {
    *   visibility: 'open',
    * });
    */
-  create({ name, description = '', visibility = 'open', iconData, headerImage, category } = {}) {
+  create(params) {
+    const { name, description = '', visibility = 'open', iconData, headerImage, category } = params ?? {};
     return this._client._post('/groups', {
       name,
       description,
@@ -228,7 +232,7 @@ export class GroupsAPI {
    * 保留中の参加申請一覧を取得します。
    *
    * @param {string} groupId - グループ ID
-   * @param {{status?: string}} [params]
+   * @param {{status?: string, limit?: number, offset?: number}} [params]
    * @returns {Promise<{ requests: object[] }>}
    */
   getJoinRequests(groupId, { status, limit, offset } = {}) {
@@ -269,7 +273,8 @@ export class GroupsAPI {
    * @param {number} [params.sortOrder=0] - 表示順序
    * @returns {Promise<{ role: object }>}
    */
-  createRole(groupId, { name, permissions, sortOrder = 0 } = {}) {
+  createRole(groupId, params) {
+    const { name, permissions, sortOrder = 0 } = params ?? {};
     return this._client._post(`/groups/${encodeURIComponent(groupId)}/roles`, {
       name,
       permissions,
@@ -373,6 +378,7 @@ export class GroupsAPI {
    * @param {string} [params.subType]
    * @param {string} [params.order]
    * @param {string} [params.mode]
+   * @param {import('../NyaitterClient.js').RequestOptions} [options]
    * @returns {Promise<{ posts: object[], has_next: boolean, next_cursor: any }>}
    */
   getPosts(groupId, { limit = 30, offset = 0, beforeId, cursor, authorId, subType, order, mode } = {}, options) {

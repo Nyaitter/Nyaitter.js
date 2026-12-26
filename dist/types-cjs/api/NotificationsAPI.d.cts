@@ -16,6 +16,7 @@ export declare class NotificationsAPI {
      * @param {string|Date} [params.since] - この日時以降の通知のみ取得
      * @param {string[]} [params.types] - 絞り込む通知の種類
      * @param {number[]} [params.fromUserIds] - 絞り込む送信者ユーザーの ID
+     * @param {import('../NyaitterClient.cjs').RequestOptions} [options]
      * @returns {Promise<{ notifications: object[], notification_unread_count: number, has_more?: boolean, next_cursor?: string|null }>}
      *
      * @example
@@ -29,7 +30,7 @@ export declare class NotificationsAPI {
         since?: string | Date;
         types?: string[];
         fromUserIds?: number[];
-    }, options: any): Promise<{
+    }, options?: import('../NyaitterClient.cjs').RequestOptions): Promise<{
         notifications: object[];
         notification_unread_count: number;
         has_more?: boolean;
@@ -62,7 +63,7 @@ export declare class NotificationsAPI {
      *   target: { kind: 'post', id: 123 },
      * });
      */
-    create({ recipientId, type, target }?: {
+    create(params: {
         recipientId: number;
         type: string;
         target?: object;
@@ -105,12 +106,13 @@ export declare class NotificationsAPI {
     /**
      * すべての通知を既読にします。
      *
+     * @param {import('../NyaitterClient.cjs').RequestOptions} [options]
      * @returns {Promise<{ success: boolean, notification_unread_count: number }>}
      *
      * @example
      * await client.notifications.markAllAsRead();
      */
-    markAllAsRead(options: any): Promise<{
+    markAllAsRead(options?: import('../NyaitterClient.cjs').RequestOptions): Promise<{
         success: boolean;
         notification_unread_count: number;
     }>;

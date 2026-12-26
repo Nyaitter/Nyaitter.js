@@ -16,6 +16,7 @@ export declare class CallsAPI {
      * @param {object} [params]
      * @param {string} [params.query] - 検索キーワード（最大200文字）
      * @param {number} [params.offset=0] - 取得開始位置
+     * @param {import('../NyaitterClient.js').RequestOptions} [options]
      * @returns {Promise<{ stages: object[], has_more: boolean }>}
      *
      * @example
@@ -24,7 +25,7 @@ export declare class CallsAPI {
     listStages({ query, offset }?: {
         query?: string;
         offset?: number;
-    }, options: any): Promise<{
+    }, options?: import('../NyaitterClient.js').RequestOptions): Promise<{
         stages: object[];
         has_more: boolean;
     }>;
@@ -50,7 +51,7 @@ export declare class CallsAPI {
      * @example
      * const { stage } = await client.calls.createStage({ name: 'はじめてのステージ' });
      */
-    createStage({ name, description, visibility, group_id, groupId, scheduled_at, scheduledAt, invite_ids, inviteIds, speaker_ids, speakerIds, allow_guest_join, allowGuestJoin, }?: {
+    createStage(params: {
         name: string;
         description?: string;
         visibility?: 'public' | 'group' | 'private';
@@ -72,12 +73,13 @@ export declare class CallsAPI {
      * 応答には WebRTC 接続に使う `ice_servers` と `ice_transport_policy` が含まれます。
      *
      * @param {string} id - ステージ ID
+     * @param {import('../NyaitterClient.js').RequestOptions} [options]
      * @returns {Promise<{ stage: object, role: string, guest: boolean, host: object, participants: object[], ice_transport_policy: string, bundle_policy: string, rtcp_mux_policy: string, ice_servers: object[] }>}
      *
      * @example
      * const info = await client.calls.getStage(stage.id);
      */
-    getStage(id: string, options: any): Promise<{
+    getStage(id: string, options?: import('../NyaitterClient.js').RequestOptions): Promise<{
         stage: object;
         role: string;
         guest: boolean;
@@ -100,6 +102,7 @@ export declare class CallsAPI {
      * @param {number[]} [params.inviteIds]
      * @param {boolean} [params.allow_guest_join] - ゲスト参加を許可するか
      * @param {boolean} [params.allowGuestJoin]
+     * @param {import('../NyaitterClient.js').RequestOptions} [options]
      * @returns {Promise<{ stage: object }>}
      */
     updateStage(id: string, { status, speaker_ids, speakerIds, invite_ids, inviteIds, allow_guest_join, allowGuestJoin }?: {
@@ -110,7 +113,7 @@ export declare class CallsAPI {
         inviteIds?: number[];
         allow_guest_join?: boolean;
         allowGuestJoin?: boolean;
-    }, options: any): Promise<{
+    }, options?: import('../NyaitterClient.js').RequestOptions): Promise<{
         stage: object;
     }>;
     /**
@@ -118,12 +121,13 @@ export declare class CallsAPI {
      * 戻り値の `space.membership` に自分の参加状態が入ります（未参加のときは含まれません）。
      *
      * @param {string} id - ステージ ID
+     * @param {import('../NyaitterClient.js').RequestOptions} [options]
      * @returns {Promise<{ space: object, channels: object[] }>}
      *
      * @example
      * const { space } = await client.calls.getStageMembership(stage.id);
      */
-    getStageMembership(id: string, options: any): Promise<{
+    getStageMembership(id: string, options?: import('../NyaitterClient.js').RequestOptions): Promise<{
         space: object;
         channels: object[];
     }>;
@@ -134,6 +138,7 @@ export declare class CallsAPI {
      * @param {object} [params]
      * @param {'public'|'group'|'private'} [params.visibility] - 公開範囲
      * @param {string|number} [params.groupId] - `visibility` が `'group'` のときの対象グループ ID
+     * @param {import('../NyaitterClient.js').RequestOptions} [options]
      * @returns {Promise<{ space: object }>}
      *
      * @example
@@ -142,7 +147,7 @@ export declare class CallsAPI {
     updateStageVisibility(id: string, { visibility, groupId }?: {
         visibility?: 'public' | 'group' | 'private';
         groupId?: string | number;
-    }, options: any): Promise<{
+    }, options?: import('../NyaitterClient.js').RequestOptions): Promise<{
         space: object;
     }>;
     /**
@@ -198,13 +203,18 @@ export declare class CallsAPI {
     /**
      * 参加情報レスポンスから WebRTC 用の ICE 設定を取り出します。
      *
-     * @param {object} info - `getStage()` または `getDmCall()` の戻り値
+     * @param {{ice_servers?: object[], ice_transport_policy?: string, bundle_policy?: string, rtcp_mux_policy?: string}} [info] - `getStage()` または `getDmCall()` の戻り値
      * @returns {{ iceServers: object[], iceTransportPolicy: string, bundlePolicy: string, rtcpMuxPolicy: string }}
      *
      * @example
      * const pc = new RTCPeerConnection(client.calls.getIceConfig(await client.calls.getStage(id)));
      */
-    getIceConfig(info?: object): {
+    getIceConfig(info?: {
+        ice_servers?: object[];
+        ice_transport_policy?: string;
+        bundle_policy?: string;
+        rtcp_mux_policy?: string;
+    }): {
         iceServers: object[];
         iceTransportPolicy: string;
         bundlePolicy: string;

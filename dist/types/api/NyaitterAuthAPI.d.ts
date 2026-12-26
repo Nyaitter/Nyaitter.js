@@ -15,14 +15,24 @@ export declare class NyaitterAuthAPI {
     _client: import("../NyaitterClient.js").NyaitterClient;
     /** @param {import('../NyaitterClient.js').NyaitterClient} client */
     constructor(client: import('../NyaitterClient.js').NyaitterClient);
-    getRequest(requestId: any): Promise<any>;
-    approve(body: any): Promise<any>;
-    deny(body: any): Promise<any>;
-    autoPass(requestId: any): Promise<any>;
+    /** @param {string} requestId */
+    getRequest(requestId: string): Promise<any>;
+    /** @param {object} body */
+    approve(body: object): Promise<any>;
+    /** @param {object} body */
+    deny(body: object): Promise<any>;
+    /** @param {string} requestId */
+    autoPass(requestId: string): Promise<any>;
     checkGrant(query?: {}): Promise<any>;
-    getRequestResponse(requestId: any, options: any): Promise<Response>;
-    approveResponse(body: any): Promise<Response>;
-    denyResponse(body: any): Promise<Response>;
+    /**
+     * @param {string} requestId
+     * @param {import('../NyaitterClient.js').RequestOptions} [options]
+     */
+    getRequestResponse(requestId: string, options?: import('../NyaitterClient.js').RequestOptions): Promise<Response>;
+    /** @param {object} body */
+    approveResponse(body: object): Promise<Response>;
+    /** @param {object} body */
+    denyResponse(body: object): Promise<Response>;
     /**
      * 認証 URL を生成します。返ってきた `auth_url` にユーザーをリダイレクトしてください。
      *
@@ -44,7 +54,7 @@ export declare class NyaitterAuthAPI {
      * });
      * // ユーザーを auth_url へ案内する
      */
-    initiate({ appId, redirectUri, scopes, name, iconUrl, state }?: {
+    initiate(params: {
         appId: string;
         redirectUri: string;
         scopes: string[];
@@ -80,7 +90,7 @@ export declare class NyaitterAuthAPI {
      * });
      * await userClient.posts.create({ content: 'ユーザーとして投稿！' });
      */
-    exchangeToken({ appId, code }?: {
+    exchangeToken(params: {
         appId: string;
         code: string;
     }): Promise<{

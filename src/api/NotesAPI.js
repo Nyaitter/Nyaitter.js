@@ -13,7 +13,8 @@ export class NotesAPI {
    * @param {string[]} [params.reasons] - create 側の理由コード（最大3件）
    * @returns {Promise<{note: import('../models.js').CommunityNote}>}
    */
-  create(postId, { content, sources, reasons } = {}) {
+  create(postId, params) {
+    const { content, sources, reasons } = params ?? {};
     return this._client._post(`/posts/${encodeURIComponent(postId)}/notes`, { content, sources, reasons });
   }
 
@@ -53,7 +54,8 @@ export class NotesAPI {
    * @param {string[]} [params.reasons] - positive / negative 側の理由コード（最大3件）
    * @returns {Promise<import('../models.js').NoteRatingSummary & {reasons: string[]}>}
    */
-  rate(noteId, { helpful, reasons } = {}) {
+  rate(noteId, params) {
+    const { helpful, reasons } = params ?? {};
     return this._client._post(`/notes/${encodeURIComponent(noteId)}/ratings`, { helpful, reasons });
   }
 

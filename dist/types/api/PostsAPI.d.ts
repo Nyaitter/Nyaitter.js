@@ -19,16 +19,30 @@ export declare class PostsAPI {
         cursor?: string;
         order?: string;
     }): Promise<any>;
-    /** 投稿のアクティビティを取得します。 */
-    getActivity(postId: any): Promise<any>;
-    /** 投稿にいいねしたユーザーを取得します。 */
-    getLikes(postId: any, { limit, offset }?: {
-        limit?: number | undefined;
+    /**
+     * 投稿のアクティビティを取得します。
+     * @param {number} postId
+     */
+    getActivity(postId: number): Promise<any>;
+    /**
+     * 投稿にいいねしたユーザーを取得します。
+     * @param {number} postId
+     * @param {{limit?: number, offset?: number}} [params]
+     */
+    getLikes(postId: number, { limit, offset }?: {
+        limit?: number;
+        offset?: number;
     }): Promise<any>;
-    /** 投稿を低評価します。 */
-    dislike(postId: any): Promise<any>;
-    /** 管理者として投稿を削除します。 */
-    adminDelete(postId: any): Promise<any>;
+    /**
+     * 投稿を低評価します。
+     * @param {number} postId
+     */
+    dislike(postId: number): Promise<any>;
+    /**
+     * 管理者として投稿を削除します。
+     * @param {number} postId
+     */
+    adminDelete(postId: number): Promise<any>;
     /**
      * タイムラインの投稿一覧を取得します。
      *
@@ -132,7 +146,7 @@ export declare class PostsAPI {
      * @example
      * const { posts } = await client.posts.search({ query: 'ねこ' });
      */
-    search({ query, limit, offset, beforeId, cursor }?: {
+    search(params: {
         query: string;
         limit?: number;
         offset?: number;
@@ -159,6 +173,7 @@ export declare class PostsAPI {
      * @param {number} [params.beforeId] - カーソル
      * @param {string} [params.cursor] - キーセットカーソル
      * @param {'latest'|'oldest'|'recommended'} [params.order] - 並び順
+     * @param {import('../NyaitterClient.js').RequestOptions} [options]
      * @returns {Promise<{ posts: object[], has_more: boolean, next_cursor: any, context?: any, meta?: any }>}
      */
     getPage({ mode, tab, query, userId, subType, pinId, ids, limit, offset, beforeId, cursor, order, }?: {
@@ -174,7 +189,7 @@ export declare class PostsAPI {
         beforeId?: number;
         cursor?: string;
         order?: 'latest' | 'oldest' | 'recommended';
-    }, options: any): Promise<{
+    }, options?: import('../NyaitterClient.js').RequestOptions): Promise<{
         posts: object[];
         has_more: boolean;
         next_cursor: any;
@@ -364,7 +379,7 @@ export declare class PostsAPI {
      * @param {'everyone'|'following'|'mentioned_only'} [params.replyControl] - 返信可能範囲
      * @returns {Promise<{ success: boolean, queued: boolean, action_id?: string }>}
      */
-    update(postId: number, { content, attachments, mask, maskReason, lock, replyControl }?: {
+    update(postId: number, params: {
         content: string;
         attachments?: Array<object>;
         mask?: boolean;
@@ -378,8 +393,10 @@ export declare class PostsAPI {
     }>;
     /**
      * `update()` のエイリアスです。
+     * @param {number} postId
+     * @param {Parameters<PostsAPI['update']>[1]} params
      */
-    edit(postId: any, params: any): Promise<{
+    edit(postId: number, params: Parameters<PostsAPI['update']>[1]): Promise<{
         success: boolean;
         queued: boolean;
         action_id?: string;
@@ -468,10 +485,12 @@ export declare class PostsAPI {
      * @param {number} postId - 投稿 ID
      * @param {object} [params]
      * @param {number} [params.limit=50] - 取得件数
+     * @param {number} [params.offset]
      * @returns {Promise<{ reposts: object[] }>}
      */
     getReposts(postId: number, { limit, offset }?: {
         limit?: number;
+        offset?: number;
     }): Promise<{
         reposts: object[];
     }>;

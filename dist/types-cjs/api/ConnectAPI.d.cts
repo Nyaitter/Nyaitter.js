@@ -18,8 +18,8 @@ export declare class ConnectAPI {
         limit?: number;
         offset?: number;
     }): Promise<any>;
-    /** @param {{name: string, ref?: string, type?: 'public'|'follower'|'friend'|'invite'|'group', groupId?: string, tags?: string[], memory?: string, maxParticipants?: number}} options - group 種類の場合は groupId も必要です */
-    create({ name, ref, type, groupId, tags, memory, maxParticipants }?: {
+    /** @param {{name: string, ref?: string, type?: 'public'|'follower'|'friend'|'invite'|'group', groupId?: string, tags?: string[], memory?: string, maxParticipants?: number}} params - group 種類の場合は groupId も必要です */
+    create(params: {
         name: string;
         ref?: string;
         type?: 'public' | 'follower' | 'friend' | 'invite' | 'group';

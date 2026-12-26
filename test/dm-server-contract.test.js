@@ -20,7 +20,7 @@ function mockClient(responses = []) {
   return { client, calls };
 }
 
-test('DM SDK maps every currently registered Server route to its method, path, query and payload', async () => {
+test('DM SDK maps the supported Server routes to its method, path, query and payload', async () => {
   const { client, calls } = mockClient();
   await client.dm.list();
   await client.dm.getUnreadCount();
@@ -50,6 +50,8 @@ test('DM SDK maps every currently registered Server route to its method, path, q
   await client.dm.decline('dm/1');
   await client.dm.markAsRead('dm/1');
   await client.dm.leave('dm/1');
+  await client.dm.addReaction('dm/1', 'm/2', '👍');
+  await client.dm.removeReaction('dm/1', 'm/2', '👍');
 
   assert.deepEqual(calls.map(({ method, path }) => [method, path]), [
     ['GET', '/server/dm'], ['GET', '/server/dm/unread'], ['GET', '/server/dm/unread-counts'],
@@ -64,10 +66,11 @@ test('DM SDK maps every currently registered Server route to its method, path, q
     ['POST', '/server/dm/dm%2F1/messages'], ['POST', '/server/dm/dm%2F1/accept'],
     ['POST', '/server/dm/dm%2F1/decline'], ['POST', '/server/dm/dm%2F1/read'],
     ['POST', '/server/dm/dm%2F1/leave'],
+    ['POST', '/server/dm/dm%2F1/messages/m%2F2/reactions'], ['DELETE', '/server/dm/dm%2F1/messages/m%2F2/reactions'],
   ]);
   assert.deepEqual(calls.map(({ query }) => query), [
     { limit: '50', offset: '0' }, {}, {}, { user_id: '7' }, { user_ids: '7,8' }, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {},
-    { limit: '12', mark_read: '1' }, {}, {}, {}, {}, {}, {}, {}, {}, {},
+    { limit: '12', mark_read: '1' }, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {},
   ]);
   assert.deepEqual(calls.map(({ body }) => body), [
     undefined, undefined, undefined, undefined, undefined, { public_key: 'public-key-12345' },
@@ -80,7 +83,7 @@ test('DM SDK maps every currently registered Server route to its method, path, q
     { version: 2, entries: [{ user_id: 7, wrapped_key: 'wk', wrapper_public_key: 'pk', recipient_public_key: 'rk' }] },
     { member: [7, 8], title: 'room' }, undefined,
     { title: 'renamed', member: [7, 8], host_id: 7, post: [{ id: 3 }] }, undefined,
-    { content: 'edited' }, undefined, { message: { content: 'hello' } }, {}, {}, {}, {},
+    { content: 'edited' }, undefined, { message: { content: 'hello' } }, {}, {}, {}, {}, { reaction: '👍' }, { reaction: '👍' },
   ]);
   assert.ok(calls.every(({ headers }) => headers.Authorization === 'Bearer session-token'));
 });
@@ -94,7 +97,7 @@ test('DM methods preserve the server error status and message', async () => {
 test('legacy DM methods without a registered Server route were removed in 0.2.0', async () => {
   const source = await import('node:fs/promises');
   const api = await source.readFile(new URL('../src/api/DmAPI.js', import.meta.url), 'utf8');
-  for (const method of ['addMember', 'removeMember', 'addReaction', 'removeReaction']) {
+  for (const method of ['addMember', 'removeMember']) {
     assert.equal(api.indexOf(`  ${method}(`), -1, `${method} must not be defined`);
   }
 });

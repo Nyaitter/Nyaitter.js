@@ -43,6 +43,15 @@ import { DecorationsAPI } from './api/DecorationsAPI.js';
 import { HubAPI } from './api/HubAPI.js';
 import { RealtimeClient } from './RealtimeClient.js';
 
+/**
+ * @typedef {object} RequestOptions
+ * @property {unknown} [body]
+ * @property {object} [query]
+ * @property {Record<string, string>} [headers]
+ * @property {AbortSignal} [signal]
+ * @property {RequestCache} [cache]
+ */
+
 export class NyaitterClient {
   /**
    * @param {object} options
@@ -52,7 +61,7 @@ export class NyaitterClient {
    * @param {typeof fetch|null} [options.fetch] - カスタム fetch 関数
    * @param {any} [options.WebSocket] - カスタム WebSocket クラス
    */
-  constructor({ baseUrl, token = null, extensionKey = null, fetch: customFetch = null, WebSocket: customWebSocket = null } = {}) {
+  constructor({ baseUrl, token = null, extensionKey = null, fetch: customFetch = null, WebSocket: customWebSocket = null } = { baseUrl: '' }) {
     if (!baseUrl) throw new Error('baseUrl は必須です');
 
     this._baseUrl = baseUrl.replace(/\/+$/, '');
@@ -139,7 +148,7 @@ export class NyaitterClient {
   /**
    * ユーザーオブジェクトまたはユーザー ID から、適切なアカウントアイコン URL を返します。
    *
-   * @param {object|number|string} user - ユーザーオブジェクトまたはユーザー ID
+   * @param {Record<string, unknown>|number|string} user - ユーザーオブジェクトまたはユーザー ID
    * @returns {string} アイコンの URL
    */
   getUserIconUrl(user) {
@@ -149,7 +158,7 @@ export class NyaitterClient {
   /**
    * グループオブジェクトまたはアイコン文字列から、適切なグループアイコン URL を返します。
    *
-   * @param {object|string} group - グループオブジェクトまたはアイコン文字列
+   * @param {Record<string, unknown>|string} group - グループオブジェクトまたはアイコン文字列
    * @returns {string} グループアイコンの URL
    */
   getGroupIconUrl(group) {
@@ -173,12 +182,7 @@ export class NyaitterClient {
    *
    * @param {string} method - HTTP メソッド
    * @param {string} path - エンドポイントのパス
-   * @param {object} [options]
-   * @param {any} [options.body] - 送信する JSON ボディ
-   * @param {object} [options.query] - URL クエリパラメータ
-   * @param {Record<string, string>} [options.headers] - 追加ヘッダー
-   * @param {AbortSignal} [options.signal] - 中断シグナル
-   * @param {string} [options.cache] - fetch のキャッシュ指定
+   * @param {RequestOptions} [options]
    * @returns {Promise<any>}
    */
   async request(method, path, { body, query, headers = {}, signal, cache } = {}) {
@@ -198,8 +202,8 @@ export class NyaitterClient {
   /**
    * API リクエストをレスポンス情報付きで送信します。
    * @param {string} methodOrPath HTTP メソッド、または直接指定するエンドポイント
-   * @param {string|object} [pathOrOptions] エンドポイント、または GET 用オプション
-   * @param {object} [requestOptions]
+   * @param {string|(RequestOptions & {method?: string})} [pathOrOptions] エンドポイント、または GET 用オプション
+   * @param {RequestOptions} [requestOptions]
    * @example
    * await client.requestResponse('/api/custom-endpoint');
    * @returns {Promise<Response>}
@@ -207,7 +211,7 @@ export class NyaitterClient {
   async requestResponse(methodOrPath, pathOrOptions = {}, requestOptions = {}) {
     const directEndpoint = typeof pathOrOptions === 'object' && pathOrOptions !== null;
     const method = directEndpoint ? (pathOrOptions.method || 'GET') : methodOrPath;
-    const path = directEndpoint ? methodOrPath : pathOrOptions;
+    const path = typeof pathOrOptions === 'string' ? pathOrOptions : methodOrPath;
     const { body, query, headers = {}, signal, cache } = directEndpoint ? pathOrOptions : requestOptions;
     const rawPath = path.startsWith('/') ? path : `/${path}`;
     let url;
@@ -258,6 +262,7 @@ export class NyaitterClient {
       reqHeaders['Authorization'] = `Bearer ${this._token}`;
     }
 
+    /** @type {RequestInit} */
     const fetchOptions = {
       method,
       headers: reqHeaders,
@@ -268,12 +273,13 @@ export class NyaitterClient {
     };
 
     if (body !== undefined) {
-      fetchOptions.body = typeof body === 'string' || isBinary ? body : JSON.stringify(body);
+      fetchOptions.body = typeof body === 'string' || isBinary ? /** @type {BodyInit} */ (body) : JSON.stringify(body);
     }
 
     return this._fetch(url.toString(), fetchOptions);
   }
 
+  /** @param {Response} response */
   async _parseResponse(response) {
     let data;
     const contentType = response.headers?.get?.('content-type') || '';
@@ -291,27 +297,56 @@ export class NyaitterClient {
     return data;
   }
 
-  /** @internal */
+  /**
+   * @internal
+   * @param {string} path
+   * @param {object} [query]
+   * @param {RequestOptions} [options]
+   */
   _get(path, query, options) {
     return this.request('GET', path, { query, ...options });
   }
 
-  /** @internal */
+  /**
+   * @internal
+   * @param {string} path
+   * @param {unknown} [body]
+   * @param {object} [query]
+   * @param {RequestOptions} [options]
+   */
   _post(path, body, query, options) {
     return this.request('POST', path, { body, query, ...options });
   }
 
-  /** @internal */
+  /**
+   * @internal
+   * @param {string} path
+   * @param {unknown} [body]
+   * @param {object} [query]
+   * @param {RequestOptions} [options]
+   */
   _put(path, body, query, options) {
     return this.request('PUT', path, { body, query, ...options });
   }
 
-  /** @internal */
+  /**
+   * @internal
+   * @param {string} path
+   * @param {unknown} [body]
+   * @param {object} [query]
+   * @param {RequestOptions} [options]
+   */
   _patch(path, body, query, options) {
     return this.request('PATCH', path, { body, query, ...options });
   }
 
-  /** @internal */
+  /**
+   * @internal
+   * @param {string} path
+   * @param {unknown} [body]
+   * @param {object} [query]
+   * @param {RequestOptions} [options]
+   */
   _delete(path, body, query, options) {
     return this.request('DELETE', path, { body, query, ...options });
   }

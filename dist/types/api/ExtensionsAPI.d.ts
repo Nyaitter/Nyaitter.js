@@ -25,7 +25,7 @@ export declare class ExtensionsAPI {
      * @param {(string|{scope: string, required?: boolean})[]} [params.scopes] - 要求スコープ
      * @returns {Promise<object>} サーバーの認可リクエスト応答（auth_url 等）
      */
-    initiate({ extensionKey, redirectUri, state, scopes }?: {
+    initiate(params: {
         extensionKey?: string;
         redirectUri: string;
         state?: string;
@@ -42,7 +42,7 @@ export declare class ExtensionsAPI {
      * @param {string} params.code - 認可コード
      * @returns {Promise<object>} トークン交換の応答
      */
-    exchangeToken({ extensionKey, code }?: {
+    exchangeToken(params: {
         extensionKey?: string;
         code: string;
     }): Promise<object>;
@@ -55,7 +55,7 @@ export declare class ExtensionsAPI {
      * @param {string} params.accessToken - NyaitterAuth アクセストークン
      * @returns {Promise<{success: boolean, app_id: string, granted_scopes: string[], user: object}>}
      */
-    getUserInfo({ extensionKey, accessToken }?: {
+    getUserInfo(params: {
         extensionKey?: string;
         accessToken: string;
     }): Promise<{

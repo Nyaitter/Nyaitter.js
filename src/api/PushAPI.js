@@ -22,14 +22,16 @@ export class PushAPI {
    *
    * @param {object} params
    * @param {PushSubscription|object} params.subscription - ブラウザの PushSubscription オブジェクト
+   * @param {import('../NyaitterClient.js').RequestOptions} [options]
    * @returns {Promise<{ success: boolean }>}
    */
-  subscribe({ subscription } = {}) {
+  subscribe(params, options) {
+    const { subscription } = params ?? {};
     const subObj =
-      typeof subscription?.toJSON === 'function'
+      subscription && 'toJSON' in subscription && typeof subscription.toJSON === 'function'
         ? subscription.toJSON()
         : subscription;
-    return this._client._post('/push/subscriptions', { subscription: subObj });
+    return this._client._post('/push/subscriptions', { subscription: subObj }, undefined, options);
   }
 
   /**
@@ -42,9 +44,11 @@ export class PushAPI {
    * @param {number|string} params.targetId - 引き継ぎ対象の ID
    * @param {number|string} params.exp - 署名の有効期限
    * @param {string} params.signature - HMAC-SHA256 署名
+   * @param {import('../NyaitterClient.js').RequestOptions} [options]
    * @returns {Promise<{ valid: boolean }>}
    */
-  verifyHandoff({ userId, notificationId, type, targetId, exp, signature } = {}) {
+  verifyHandoff(params, options) {
+    const { userId, notificationId, type, targetId, exp, signature } = params ?? {};
     return this._client._post('/push/handoff/verify', {
       user_id: userId,
       notification_id: notificationId,
@@ -52,16 +56,17 @@ export class PushAPI {
       target_id: targetId,
       exp,
       signature,
-    });
+    }, undefined, options);
   }
 
   /**
    * PushSubscription の登録を解除します。
    *
    * @param {string} endpoint - 登録解除する購読エンドポイント URL
+   * @param {import('../NyaitterClient.js').RequestOptions} [options]
    * @returns {Promise<{ success: boolean }>}
    */
-  unsubscribe(endpoint) {
-    return this._client._delete('/push/subscriptions', { endpoint });
+  unsubscribe(endpoint, options) {
+    return this._client._delete('/push/subscriptions', { endpoint }, undefined, options);
   }
 }

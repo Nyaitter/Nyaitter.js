@@ -9,7 +9,7 @@ export class ReportsAPI {
   }
 
   /** 管理者専用。割当済み通報を取得します（`required` 認証だけでなくServer側admin権限が必要）。
-   * @param {{status?: string, limit?: number, offset?: number}} [params]
+   * @param {{status?: string, targetKind?: string, groupId?: string|number, limit?: number, offset?: number}} [params]
    */
   listAssigned({ status, targetKind, groupId, limit = 50, offset = 0 } = {}) {
     return this._client._get('/reports/assigned', { status, target_kind: targetKind, group_id: groupId, limit, offset });
@@ -22,11 +22,15 @@ export class ReportsAPI {
     return this._client._get('/reports/assigned/summary', { status });
   }
 
-  /** 管理者専用。report assignment種別により `decision`/`actions` 等のbody要件が異なります。 */
+  /**
+   * 管理者専用。report assignment種別により `decision`/`actions` 等のbody要件が異なります。
+   * @param {string|number} reportId
+   */
   resolve(reportId, body = {}) {
     return this._client._post(`/reports/${encodeURIComponent(reportId)}/resolve`, body);
   }
 
+  /** @param {string|number} reportId */
   retractTrust(reportId, body = {}) {
     return this._client._post(`/reports/${encodeURIComponent(reportId)}/trust-retract`, body);
   }
@@ -48,7 +52,8 @@ export class ReportsAPI {
    *   description: 'スパム投稿です。',
    * });
    */
-  create({ targetKind, targetId, description, postAsUserId } = {}) {
+  create(params) {
+    const { targetKind, targetId, description, postAsUserId } = params ?? {};
     return this._client._post('/reports', {
       target_kind: targetKind,
       target_id: targetId,
@@ -90,7 +95,8 @@ export class ReportsAPI {
    * @param {string} [params.action] - 実行したアクション
    * @returns {Promise<{ success: boolean, report: object }>}
    */
-  update(reportId, { status, note, action } = {}) {
+  update(reportId, params) {
+    const { status, note, action } = params ?? {};
     return this._client._patch(`/reports/${encodeURIComponent(reportId)}`, {
       status,
       note,

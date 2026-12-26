@@ -18,6 +18,7 @@ export class NotificationsAPI {
    * @param {string|Date} [params.since] - この日時以降の通知のみ取得
    * @param {string[]} [params.types] - 絞り込む通知の種類
    * @param {number[]} [params.fromUserIds] - 絞り込む送信者ユーザーの ID
+   * @param {import('../NyaitterClient.js').RequestOptions} [options]
    * @returns {Promise<{ notifications: object[], notification_unread_count: number, has_more?: boolean, next_cursor?: string|null }>}
    *
    * @example
@@ -63,7 +64,8 @@ export class NotificationsAPI {
    *   target: { kind: 'post', id: 123 },
    * });
    */
-  create({ recipientId, type, target } = {}) {
+  create(params) {
+    const { recipientId, type, target } = params ?? {};
     return this._client._post('/notifications', {
       recipient_id: recipientId,
       type,
@@ -104,6 +106,7 @@ export class NotificationsAPI {
   /**
    * すべての通知を既読にします。
    *
+   * @param {import('../NyaitterClient.js').RequestOptions} [options]
    * @returns {Promise<{ success: boolean, notification_unread_count: number }>}
    *
    * @example

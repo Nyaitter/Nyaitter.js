@@ -19,18 +19,24 @@ export class UploadsAPI {
    * @param {AbortSignal} [options.signal] - 送信を中断するシグナル
    * @returns {Promise<{id: string, url: string|null, key: string, replaced?: boolean}>}
    */
-  prepare({ fileName, contentType, asUserId, replaceId } = {}, options) {
+  prepare(params, options) {
+    const { fileName, contentType, asUserId, replaceId } = params ?? {};
     return this._client._post('/uploads/prepare', {
       fileName, contentType, as_user_id: asUserId, replaceId,
     }, undefined, options);
   }
 
+  /**
+   * @param {string} uploadId
+   * @param {BodyInit|Uint8Array} file
+   * @param {{contentType?: string, asUserId?: number|null, signal?: AbortSignal}} [options]
+   */
   uploadPartResponse(uploadId, file, { contentType = 'application/octet-stream', asUserId = null, signal } = {}) {
     return this._client.requestResponse(`/uploads/${encodeURIComponent(uploadId)}`, {
       method: 'PUT',
       headers: {
         'Content-Type': contentType,
-        ...(Number.isInteger(asUserId) && asUserId > 0 ? { 'X-As-User-Id': String(asUserId) } : {}),
+        ...(typeof asUserId === 'number' && Number.isInteger(asUserId) && asUserId > 0 ? { 'X-As-User-Id': String(asUserId) } : {}),
       },
       body: file,
       signal,
@@ -49,7 +55,9 @@ export class UploadsAPI {
    * @param {AbortSignal} [options.signal] - 送信を中断するシグナル
    * @returns {Promise<{ id: string, url: string, contentType: string, size: number }>}
    */
-  async upload({ file, fileName, contentType = 'image/png', asUserId } = {}, options) {
+  async upload(params, options) {
+    const { file, fileName, asUserId } = params ?? {};
+    let { contentType = 'image/png' } = params ?? {};
     let base64String = '';
 
     if (typeof file === 'string') {
@@ -106,6 +114,7 @@ export class UploadsAPI {
   /**
    * 自分のストレージ使用状況とファイル一覧を取得します。
    *
+   * @param {{limit?: number, offset?: number}} [params]
    * @returns {Promise<{ limit_mb: number, limit_bytes: number, used_bytes: number, used_percent: number, files: Array<{ id: string, url: string, size: number, lastModified: string }> }>}
    */
   getStorage({ limit, offset } = {}) {

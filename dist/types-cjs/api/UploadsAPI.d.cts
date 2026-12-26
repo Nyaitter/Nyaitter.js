@@ -17,7 +17,7 @@ export declare class UploadsAPI {
      * @param {AbortSignal} [options.signal] - 送信を中断するシグナル
      * @returns {Promise<{id: string, url: string|null, key: string, replaced?: boolean}>}
      */
-    prepare({ fileName, contentType, asUserId, replaceId }?: {
+    prepare(params: {
         fileName: string;
         contentType?: string;
         asUserId?: number;
@@ -30,9 +30,15 @@ export declare class UploadsAPI {
         key: string;
         replaced?: boolean;
     }>;
-    uploadPartResponse(uploadId: any, file: any, { contentType, asUserId, signal }?: {
-        asUserId?: null | undefined;
-        contentType?: string | undefined;
+    /**
+     * @param {string} uploadId
+     * @param {BodyInit|Uint8Array} file
+     * @param {{contentType?: string, asUserId?: number|null, signal?: AbortSignal}} [options]
+     */
+    uploadPartResponse(uploadId: string, file: BodyInit | Uint8Array, { contentType, asUserId, signal }?: {
+        contentType?: string;
+        asUserId?: number | null;
+        signal?: AbortSignal;
     }): Promise<Response>;
     /**
      * 画像などのファイルを Nyaitter サーバーにアップロードします。
@@ -46,7 +52,7 @@ export declare class UploadsAPI {
      * @param {AbortSignal} [options.signal] - 送信を中断するシグナル
      * @returns {Promise<{ id: string, url: string, contentType: string, size: number }>}
      */
-    upload({ file, fileName, contentType, asUserId }?: {
+    upload(params: {
         file: string | Uint8Array | ArrayBuffer | Blob;
         fileName: string;
         contentType?: string;
@@ -62,9 +68,13 @@ export declare class UploadsAPI {
     /**
      * 自分のストレージ使用状況とファイル一覧を取得します。
      *
+     * @param {{limit?: number, offset?: number}} [params]
      * @returns {Promise<{ limit_mb: number, limit_bytes: number, used_bytes: number, used_percent: number, files: Array<{ id: string, url: string, size: number, lastModified: string }> }>}
      */
-    getStorage({ limit, offset }?: {}): Promise<{
+    getStorage({ limit, offset }?: {
+        limit?: number;
+        offset?: number;
+    }): Promise<{
         limit_mb: number;
         limit_bytes: number;
         used_bytes: number;

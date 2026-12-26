@@ -21,13 +21,7 @@ const routes = [
 ];
 
 const expected = [
-  'GET /spaces/ice-servers', 'GET /spaces', 'POST /spaces', 'GET /spaces/mine',
-  'GET /spaces/:spaceId', 'PATCH /spaces/:spaceId', 'DELETE /spaces/:spaceId',
-  'POST /spaces/:spaceId/join', 'POST /spaces/:spaceId/leave', 'GET /spaces/:spaceId/members',
-  'GET /spaces/:spaceId/channels', 'POST /spaces/:spaceId/channels',
-  'PATCH /spaces/:spaceId/channels/:channelId', 'DELETE /spaces/:spaceId/channels/:channelId',
-  'GET /spaces/:spaceId/channels/:channelId/messages', 'POST /spaces/:spaceId/channels/:channelId/messages',
-  'DELETE /spaces/:spaceId/messages/:messageId',
+  'GET /spaces/:spaceId', 'PATCH /spaces/:spaceId', 'POST /spaces/:spaceId/leave',
   'POST /notifications', 'GET /notifications', 'GET /notifications/unread',
   'PUT /notifications/:id/read', 'PUT /notifications/:id/clicked', 'DELETE /notifications/:id',
   'PUT /notifications/read-all', 'PUT /notifications/click-all', 'PUT /notifications/read-by-post',
@@ -35,10 +29,10 @@ const expected = [
   'POST /calls/stages/:id/guest-session', 'DELETE /calls/stages/guest-session',
   'PATCH /calls/stages/:id', 'GET /calls/dm/:id',
   'GET /polls/:pollId', 'POST /polls/:pollId/vote',
-  'GET /push/config', 'POST /push/subscriptions', 'DELETE /push/subscriptions',
+  'GET /push/config', 'POST /push/handoff/verify', 'POST /push/subscriptions', 'DELETE /push/subscriptions',
   'GET /imposters', 'POST /imposters', 'POST /imposters/:imposterId/members',
   'PATCH /imposters/:imposterId/members/:memberId', 'DELETE /imposters/:imposterId/members/:memberId',
-  'DELETE /imposters/:imposterId', 'GET /ranking/me', 'GET /ranking/:type', 'GET /rules',
+  'DELETE /imposters/:imposterId', 'GET /ranking/me', 'GET /ranking/daily/:scope/:metric', 'GET /ranking/:type', 'GET /rules',
   'GET /ui/summary', 'GET /oembed', 'GET /url-cards', 'GET /status',
 ];
 

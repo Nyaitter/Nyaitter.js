@@ -27,6 +27,7 @@ export class DmAPI {
 
   /**
    * `list()` のエイリアスです。
+   * @param {Parameters<DmAPI['list']>[0]} [params]
    */
   getRooms(params) {
     return this.list(params);
@@ -50,12 +51,18 @@ export class DmAPI {
     return this._client._get('/dm/unread-counts');
   }
 
-  /** 指定ユーザーの DM 公開鍵を取得します。 */
+  /**
+   * 指定ユーザーの DM 公開鍵を取得します。
+   * @param {number[]|string} [userIds]
+   */
   getKeys(userIds) {
     return this._client._get('/dm/keys', { user_ids: Array.isArray(userIds) ? userIds.join(',') : userIds });
   }
 
-  /** 自分の DM 公開鍵を登録します。 */
+  /**
+   * 自分の DM 公開鍵を登録します。
+   * @param {string} publicKey
+   */
   setKey(publicKey) {
     return this._client._post('/dm/keys', { public_key: publicKey });
   }
@@ -84,32 +91,51 @@ export class DmAPI {
     return this._client._post('/dm/keys/challenge/answer');
   }
 
-  /** 開けたチャレンジの正解を送り、キーコードを証明します。 */
+  /**
+   * 開けたチャレンジの正解を送り、キーコードを証明します。
+   * @param {string} answer
+   */
   proveKey(answer) {
     return this._client._post('/dm/keys/prove', { answer });
   }
 
-  /** 新しい正解を包んだチャレンジへ差し替えます。 */
+  /**
+   * 新しい正解を包んだチャレンジへ差し替えます。
+   * @param {string} challenge
+   */
   rotateKeyChallenge(challenge) {
     return this._client._post('/dm/keys/challenge', { challenge });
   }
 
-  /** キーコードを変更します。 */
+  /**
+   * キーコードを変更します。
+   * @param {object} material
+   */
   changeKey(material) {
     return this._client._post('/dm/keys/change', material);
   }
 
-  /** キーコードと鍵をリセットします。 */
+  /**
+   * キーコードと鍵をリセットします。
+   * @param {object} material
+   */
   resetKey(material) {
     return this._client._post('/dm/keys/reset', material);
   }
 
-  /** 会話鍵の版と、自分の分の状態を取得します。 */
+  /**
+   * 会話鍵の版と、自分の分の状態を取得します。
+   * @param {string|number} dmId
+   */
   getConversationKeys(dmId) {
     return this._client._get(`/dm/${encodeURIComponent(dmId)}/keys`);
   }
 
-  /** 指定した版の、自分の分の会話鍵を取得します。 */
+  /**
+   * 指定した版の、自分の分の会話鍵を取得します。
+   * @param {string|number} dmId
+   * @param {number} version
+   */
   getConversationKey(dmId, version) {
     return this._client._get(`/dm/${encodeURIComponent(dmId)}/keys/${encodeURIComponent(version)}`);
   }
@@ -122,21 +148,31 @@ export class DmAPI {
    * @param {number} params.version - 鍵の版
    * @param {Array<object>} params.entries - メンバーごとに包んだ会話鍵
    */
-  setConversationKeys(dmId, { version, entries } = {}) {
+  setConversationKeys(dmId, params) {
+    const { version, entries } = params ?? {};
     return this._client._post(`/dm/${encodeURIComponent(dmId)}/keys`, { version, entries });
   }
 
-  /** DM を削除します。 */
+  /**
+   * DM を削除します。
+   * @param {string|number} dmId
+   */
   delete(dmId) {
     return this._client._delete(`/dm/${encodeURIComponent(dmId)}`);
   }
 
-  /** DM の招待を受諾します。 */
+  /**
+   * DM の招待を受諾します。
+   * @param {string|number} dmId
+   */
   accept(dmId) {
     return this._client._post(`/dm/${encodeURIComponent(dmId)}/accept`, {});
   }
 
-  /** DM の招待を拒否します。 */
+  /**
+   * DM の招待を拒否します。
+   * @param {string|number} dmId
+   */
   decline(dmId) {
     return this._client._post(`/dm/${encodeURIComponent(dmId)}/decline`, {});
   }
@@ -158,6 +194,7 @@ export class DmAPI {
    * @param {string} dmId - DM グループ ID
    * @param {object} [params]
    * @param {number} [params.limit] - 取得するメッセージ数
+   * @param {number} [params.offset]
    * @param {string} [params.before] - このメッセージより前を取得する起点
    * @param {boolean} [params.markRead] - 取得時に既読にする
    * @returns {Promise<{ dm: object[], members: object[], unread_total: number }>}
@@ -173,6 +210,8 @@ export class DmAPI {
 
   /**
    * `get()` のエイリアスです。
+   * @param {string} dmId
+   * @param {Parameters<DmAPI['get']>[1]} [params]
    */
   getRoom(dmId, params) {
     return this.get(dmId, params);
@@ -187,7 +226,8 @@ export class DmAPI {
    * @param {string} [params.name] - グループ名
    * @returns {Promise<{ dm: object, created: boolean }>}
    */
-  create({ members, title, name } = {}) {
+  create(params) {
+    const { members, title, name } = params ?? {};
     return this._client._post('/dm', {
       member: members,
       title: title !== undefined ? title : name,
@@ -204,6 +244,7 @@ export class DmAPI {
    * @param {number[]} [params.member]
    * @param {number} [params.hostId]
    * @param {object[]} [params.post]
+   * @param {string|null} [params.iconData]
    * @param {string} [params.stateVersion] - 取得した DM の state_version。post を更新するときは必須です。競合時は再取得してください。
    * @returns {Promise<{ dm: object }>}
    */
@@ -264,6 +305,30 @@ export class DmAPI {
    */
   deleteMessage(dmId, messageId) {
     return this._client._delete(`/dm/${encodeURIComponent(dmId)}/messages/${encodeURIComponent(messageId)}`);
+  }
+
+  /**
+   * DM メッセージにリアクションを追加します。
+   *
+   * @param {string|number} dmId
+   * @param {string|number} messageId
+   * @param {string} reaction
+   * @returns {Promise<{success: boolean, message_id: string, reactions: {emoji: string, users: number[]}[], reaction_version: number}>}
+   */
+  addReaction(dmId, messageId, reaction) {
+    return this._client._post(`/dm/${encodeURIComponent(dmId)}/messages/${encodeURIComponent(messageId)}/reactions`, { reaction });
+  }
+
+  /**
+   * DM メッセージのリアクションを解除します。
+   *
+   * @param {string|number} dmId
+   * @param {string|number} messageId
+   * @param {string} reaction
+   * @returns {Promise<{success: boolean, message_id: string, reactions: {emoji: string, users: number[]}[], reaction_version: number}>}
+   */
+  removeReaction(dmId, messageId, reaction) {
+    return this._client._delete(`/dm/${encodeURIComponent(dmId)}/messages/${encodeURIComponent(messageId)}/reactions`, { reaction });
   }
 
   /**

@@ -3,15 +3,17 @@ import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
 import { once } from 'node:events';
 import net from 'node:net';
-import { existsSync } from 'node:fs';
+import { existsSync, realpathSync } from 'node:fs';
+import { mkdtemp, rm } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { NyaitterClient, NyaitterError } from '../src/index.js';
 
 // Server はこのリポジトリの隣にチェックアウトされている前提のレイアウトで解決する。
 // 単独配置（CI等）では存在しないため、その場合はテストを skip する。
-const serverRoot = fileURLToPath(new URL('../../Server', import.meta.url));
-const serverAvailable = existsSync(serverRoot);
-const scratchRoot = '/tmp/opencode/nyaitter-sdk-live-http';
+const serverPath = fileURLToPath(new URL('../../Server', import.meta.url));
+const serverAvailable = existsSync(serverPath);
 const tokens = { alpha: 'sdk-live-alpha-token', beta: 'sdk-live-beta-token', outsider: 'sdk-live-outsider-token', admin: 'sdk-live-admin-token', alphaOther: 'sdk-live-alpha-other-token', outsiderOther: 'sdk-live-outsider-other-token' };
 
 async function unusedPort() {
@@ -27,10 +29,14 @@ const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
 
 test('SDK calls isolated in-memory Server routes over HTTP (auth, permissions, validation, payloads)', async t => {
   if (!serverAvailable) { t.skip('Server repository (../Server) not found next to nyaitter.js'); return; }
+  const serverRoot = realpathSync(serverPath);
+  const scratchRoot = await mkdtemp(join(tmpdir(), 'nyaitter-sdk-live-'));
   const bootstrapFor = port => `
+    const scratchRoot = ${JSON.stringify(scratchRoot)};
+    process.env.PUBLIC_URL = 'https://nyaitter.test';
     process.env.DB_ADAPTER = 'memory';
     process.env.STORAGE_ADAPTER = 'local';
-    process.env.NYAITTER_OPERATOR_SOCKET = '${scratchRoot}/operator.sock';
+    process.env.NYAITTER_OPERATOR_SOCKET = scratchRoot + '/operator.sock';
     process.env.DEV_BYPASS_AUTH = 'false';
     process.env.DM_E2E_ENABLED = 'true';
     process.env.NOTE_EVALUATION_HMAC_SECRET = 'sdk-live-http-test-secret-at-least-32-bytes-long';
@@ -41,11 +47,11 @@ test('SDK calls isolated in-memory Server routes over HTTP (auth, permissions, v
     process.env.VAPID_PUBLIC_KEY = vapid.publicKey;
     process.env.VAPID_PRIVATE_KEY = vapid.privateKey;
     const fs = require('node:fs');
-    const traceFile = '${scratchRoot}/post-trace.jsonl';
+    const traceFile = scratchRoot + '/post-trace.jsonl';
     const trace = (event, data = {}) => fs.appendFileSync(traceFile, JSON.stringify({ at: new Date().toISOString(), event, ...data }) + '\\n');
-    fs.mkdirSync('${scratchRoot}', { recursive: true });
+    fs.mkdirSync(scratchRoot, { recursive: true });
     fs.writeFileSync(traceFile, '');
-    const pidFile = '${serverRoot}/data/server.pid';
+    const pidFile = ${JSON.stringify(join(serverRoot, 'data', 'server.pid'))};
     const writeFileSync = fs.writeFileSync.bind(fs);
     fs.writeFileSync = (file, ...args) => String(file) === pidFile ? undefined : writeFileSync(file, ...args);
     const unlinkSync = fs.unlinkSync.bind(fs);
@@ -53,7 +59,7 @@ test('SDK calls isolated in-memory Server routes over HTTP (auth, permissions, v
     const config = require('./server/config');
     config.database.adapter = 'memory'; config.server.port = ${port}; config.server.listenHost = '127.0.0.1';
     config.server.maintenanceMode = false; config.sharePort = null; config.userFiles.port = null;
-    config.storage.adapter = 'local'; config.storage.local.uploadDir = '${scratchRoot}/uploads';
+    config.storage.adapter = 'local'; config.storage.local.uploadDir = scratchRoot + '/uploads';
     config.auth.methods.email.embeddedServer.enabled = false; config.autoMod.enabled = false;
     const DB = require('./server/adapters/database/InMemoryAdapter');
     for (const method of Object.getOwnPropertyNames(DB.prototype)) {
@@ -105,8 +111,8 @@ test('SDK calls isolated in-memory Server routes over HTTP (auth, permissions, v
          const owner = key === 'alphaOther' ? 'alpha' : key === 'outsiderOther' ? 'outsider' : key;
         await this.createSession(users[owner].id, { token: Session.hashToken(token) });
       }
-      fs.mkdirSync('${scratchRoot}', { recursive: true });
-      fs.writeFileSync('${scratchRoot}/users.json', JSON.stringify(Object.fromEntries(Object.entries(users).map(([key, user]) => [key, user.id]))));
+      fs.mkdirSync(scratchRoot, { recursive: true });
+      fs.writeFileSync(scratchRoot + '/users.json', JSON.stringify(Object.fromEntries(Object.entries(users).map(([key, user]) => [key, user.id]))));
     };
     // URL cards normally fetch the public internet. The isolated test pins the
     // service to a deterministic non-network result so that only the SDK/Server
@@ -149,11 +155,19 @@ test('SDK calls isolated in-memory Server routes over HTTP (auth, permissions, v
   let serverPort = 0;
   let stderr = '';
   const baseUrl = () => `http://127.0.0.1:${serverPort}/server`;
-  t.after(async () => {
-    if (child && child.exitCode === null && child.signalCode === null) {
-      child.kill('SIGTERM');
-      await Promise.race([once(child, 'exit'), sleep(5000)]);
+  const stop = async () => {
+    if (!child || child.exitCode !== null || child.signalCode !== null) return;
+    child.kill('SIGTERM');
+    const killTimer = setTimeout(() => child.kill('SIGKILL'), 5000);
+    try {
+      await exitPromise;
+    } finally {
+      clearTimeout(killTimer);
     }
+  };
+  t.after(async () => {
+    await stop();
+    await rm(scratchRoot, { recursive: true, force: true });
   });
 
   start(await unusedPort());
@@ -173,10 +187,7 @@ test('SDK calls isolated in-memory Server routes over HTTP (auth, permissions, v
       await sleep(100);
     }
     if (ready) break;
-    if (child.exitCode === null) {
-      child.kill('SIGTERM');
-      await Promise.race([once(child, 'exit'), sleep(5000)]);
-    }
+    await stop();
     await exitPromise;
     if (!/EADDRINUSE/.test(stderr)) break;
     if (attempt === 2) break;
@@ -287,9 +298,38 @@ test('SDK calls isolated in-memory Server routes over HTTP (auth, permissions, v
     assert.equal(fetched.post.content, post.content);
   });
 
+  const publicKeys = {
+    alpha: 'public-key-fixture-alpha',
+    beta: 'public-key-fixture-beta',
+    outsider: 'public-key-fixture-outsider',
+  };
+
+  await t.test('DM key setup authorizes the session and publishes the public key', async () => {
+    const alphaId = (await alpha.getMe()).user.id;
+    await assert.rejects(anonymous.dm.getKeys([alphaId]), e => e instanceof NyaitterError && e.status === 401);
+    await assert.rejects(anonymous.dm.setKey(publicKeys.alpha), e => e instanceof NyaitterError && e.status === 401);
+    await assert.rejects(alpha.dm.setKey(publicKeys.alpha),
+      e => e instanceof NyaitterError && e.status === 403 && e.data.code === 'dm-key-proof-required');
+    assert.deepEqual((await alpha.dm.getKeys([alphaId])).keys, {});
+    for (const [client, publicKey] of [[alpha, publicKeys.alpha], [beta, publicKeys.beta], [outsider, publicKeys.outsider]]) {
+      assert.equal(typeof (await client.dm.issueKeyAnswer()).answer, 'string');
+      const setup = await client.dm.setupKey({
+        public_key: publicKey, wrapped_private_key: 'w'.repeat(48),
+        salt: 's'.repeat(24), challenge: 'c'.repeat(48),
+        kdf_params: { algorithm: 'PBKDF2-HMAC-SHA256', iterations: 1000000 },
+      });
+      assert.equal(setup.success, true);
+      assert.equal((await client.dm.getKeyMaterial()).proved, true);
+    }
+    await assert.rejects(alpha.dm.setKey('short'), e => e instanceof NyaitterError && e.status === 400);
+    publicKeys.alpha = 'public-key-fixture-updated';
+    assert.equal((await alpha.dm.setKey(publicKeys.alpha)).success, true);
+    assert.deepEqual((await beta.dm.getKeys([alphaId])).keys, { [alphaId]: publicKeys.alpha });
+  });
+
   await t.test('DM member authorization and message response are enforced by real routes', async () => {
     await assert.rejects(anonymous.dm.list(), e => e instanceof NyaitterError && e.status === 401);
-    const { beta: betaId } = JSON.parse(await import('node:fs/promises').then(fs => fs.readFile(`${scratchRoot}/users.json`, 'utf8')));
+    const { alpha: alphaId, beta: betaId } = JSON.parse(await import('node:fs/promises').then(fs => fs.readFile(`${scratchRoot}/users.json`, 'utf8')));
     const created = await alpha.dm.create({ members: [betaId], title: 'isolated SDK contract' });
     assert.ok(created.dm?.id);
     const dmId = created.dm.id;
@@ -303,26 +343,38 @@ test('SDK calls isolated in-memory Server routes over HTTP (auth, permissions, v
     assert.equal((await beta.dm.accept(dmId)).success, true);
     await assert.rejects(beta.dm.updateRoom(dmId, { title: 'not host' }), e => e instanceof NyaitterError && e.status === 403);
     assert.equal((await alpha.dm.updateRoom(dmId, { title: 'renamed SDK DM' })).dm.title, 'renamed SDK DM');
-    const sent = await alpha.dm.sendMessage(dmId, { content: 'live SDK message' });
-    assert.equal(sent.message.content, 'live SDK message');
+    const entries = [[alphaId, publicKeys.alpha], [betaId, publicKeys.beta]].map(([id, publicKey]) => ({
+      user_id: id, wrapped_key: 'w'.repeat(48), wrapper_public_key: publicKeys.alpha, recipient_public_key: publicKey,
+    }));
+    const keys = await alpha.dm.setConversationKeys(dmId, { version: 1, entries });
+    assert.equal(keys.current_version, 1);
+    const envelope = { v: 2, kv: 1, iv: 'a'.repeat(16), data: 'b'.repeat(48) };
+    const sent = await alpha.dm.sendMessage(dmId, { e2e: envelope });
+    assert.deepEqual(sent.message.e2e, envelope);
+    const added = await beta.dm.addReaction(dmId, sent.message.id, '👍');
+    assert.deepEqual(added.reactions, [{ emoji: '👍', users: [betaId] }]);
+    const removed = await beta.dm.removeReaction(dmId, sent.message.id, '👍');
+    assert.deepEqual(removed.reactions, []);
+    assert.ok(removed.reaction_version > added.reaction_version);
     await assert.rejects(alpha.dm.sendMessage(dmId, { content: '' }), e => e instanceof NyaitterError && e.status >= 400);
     const counts = await beta.dm.getUnreadCounts();
     assert.ok(counts.unread_by_dm[dmId] > 0);
     assert.equal((await beta.dm.getUnreadCount()).unread_count, counts.unread_total);
     await assert.rejects(beta.dm.editMessage(dmId, sent.message.id, { content: 'not author' }), e => e instanceof NyaitterError && e.status === 403);
     await assert.rejects(alpha.dm.editMessage(dmId, sent.message.id, { content: '' }), e => e instanceof NyaitterError && e.status === 400);
-    const edited = await alpha.dm.editMessage(dmId, sent.message.id, { content: 'edited SDK message' });
+    const editedEnvelope = { ...envelope, iv: 'c'.repeat(16), data: 'd'.repeat(48) };
+    const edited = await alpha.dm.editMessage(dmId, sent.message.id, { e2e: editedEnvelope });
     assert.equal(edited.success, true);
-    assert.equal(edited.message.content, 'edited SDK message');
+    assert.deepEqual(edited.message.e2e, editedEnvelope);
     const unchanged = await beta.dm.get(dmId, { markRead: false });
-    assert.equal(unchanged.dm[0].post.find(row => row.id === sent.message.id).content, 'edited SDK message');
+    assert.deepEqual(unchanged.dm[0].post.find(row => row.id === sent.message.id).e2e, editedEnvelope);
     assert.equal((await beta.dm.getUnreadCounts()).unread_by_dm[dmId], counts.unread_by_dm[dmId]);
     await assert.rejects(outsider.dm.get(dmId, { markRead: true }), e => e instanceof NyaitterError && e.status === 403);
     const read = await beta.dm.get(dmId, { markRead: true });
     assert.equal(read.dm[0].unread_count, 0);
     assert.equal((await beta.dm.getUnreadCounts()).unread_by_dm[dmId], 0);
     assert.equal((await beta.dm.getUnreadCount()).unread_count, 0);
-    await alpha.dm.sendMessage(dmId, { content: 'unread after get' });
+    await alpha.dm.sendMessage(dmId, { e2e: { ...envelope, iv: 'e'.repeat(16) } });
     assert.ok((await beta.dm.getUnreadCounts()).unread_by_dm[dmId] > 0);
     await assert.rejects(outsider.dm.markAsRead(dmId), e => e instanceof NyaitterError && e.status === 403);
     assert.equal((await beta.dm.markAsRead(dmId)).success, true);
@@ -334,18 +386,8 @@ test('SDK calls isolated in-memory Server routes over HTTP (auth, permissions, v
     await assert.rejects(alpha.dm.get(dmId), e => e instanceof NyaitterError && e.status === 404);
   });
 
-  await t.test('DM keys and invitation decline use isolated authenticated state', async () => {
-    const { alpha: alphaId, beta: betaId, outsider: outsiderId } = JSON.parse(await import('node:fs/promises').then(fs => fs.readFile(`${scratchRoot}/users.json`, 'utf8')));
-    await assert.rejects(anonymous.dm.getKeys([alphaId]), e => e instanceof NyaitterError && e.status === 401);
-    await assert.rejects(anonymous.dm.setKey('public-key-fixture'), e => e instanceof NyaitterError && e.status === 401);
-    await assert.rejects(alpha.dm.setKey('short'), e => e instanceof NyaitterError && e.status === 400);
-    assert.deepEqual((await alpha.dm.getKeys([alphaId, betaId])).keys, {});
-    assert.equal((await alpha.dm.setKey('public-key-fixture-alpha')).success, true);
-    assert.equal((await beta.dm.setKey('public-key-fixture-beta')).success, true);
-    assert.deepEqual((await outsider.dm.getKeys([alphaId, betaId])).keys, { [alphaId]: 'public-key-fixture-alpha', [betaId]: 'public-key-fixture-beta' });
-    assert.equal((await alpha.dm.setKey('public-key-fixture-updated')).success, true);
-    assert.deepEqual((await beta.dm.getKeys(String(alphaId))).keys, { [alphaId]: 'public-key-fixture-updated' });
-
+  await t.test('DM invitation decline updates authenticated membership', async () => {
+    const { alpha: alphaId, outsider: outsiderId } = JSON.parse(await import('node:fs/promises').then(fs => fs.readFile(`${scratchRoot}/users.json`, 'utf8')));
     const dmId = (await alpha.dm.create({ members: [outsiderId], title: 'decline fixture' })).dm.id;
     assert.equal((await outsider.dm.get(dmId, { markRead: true })).dm[0].is_pending, true);
     await assert.rejects(anonymous.dm.decline(dmId), e => e instanceof NyaitterError && e.status === 401);
@@ -369,43 +411,21 @@ test('SDK calls isolated in-memory Server routes over HTTP (auth, permissions, v
     assert.equal((await alpha.dm.delete(dmId)).success, true);
   });
 
-  await t.test('Spaces routes enforce owner/member permissions and persist channel messages', async () => {
-    await assert.rejects(alpha.spaces.create({ name: '', visibility: 'public' }), e => e instanceof NyaitterError && e.status === 400);
-    await assert.rejects(anonymous.spaces.create({ name: 'anonymous', visibility: 'public' }), e => e instanceof NyaitterError && e.status === 401);
-    const created = await alpha.spaces.create({ name: 'SDK live space', visibility: 'public' });
-    const spaceId = created.space?.id;
-    assert.ok(spaceId);
-    assert.equal(created.space.name, 'SDK live space');
-    assert.ok((await anonymous.spaces.list()).spaces.some(space => space.id === spaceId));
-    assert.equal((await outsider.spaces.get(spaceId)).space.id, spaceId);
-    assert.ok(Array.isArray((await outsider.spaces.getMembers(spaceId)).members));
-    const mine = await alpha.spaces.getMine();
-    assert.ok(mine.spaces.some(space => space.id === spaceId));
-    const ice = await anonymous.spaces.getIceServers();
-    assert.ok(Array.isArray(ice.ice_servers));
-    await assert.rejects(outsider.spaces.update(spaceId, { name: 'not owner' }), e => e instanceof NyaitterError && e.status === 403);
-    const joined = await beta.spaces.join(spaceId);
-    assert.equal(joined.already, false);
-    const channels = await alpha.spaces.getChannels(spaceId);
-    assert.ok(channels.channels.length > 0, 'space creation initializes a default channel');
-    const channelId = channels.channels[0].id;
-    const extraChannel = await alpha.spaces.createChannel(spaceId, { name: 'sdk-http-extra', kind: 'text' });
-    assert.ok(extraChannel.channel?.id);
-    const updatedChannel = await alpha.spaces.updateChannel(spaceId, extraChannel.channel.id, { name: 'sdk-http-renamed', kind: 'text' });
-    assert.equal(updatedChannel.channel.name, 'sdk-http-renamed');
-    assert.deepEqual(await alpha.spaces.deleteChannel(spaceId, extraChannel.channel.id), { deleted: true });
-    await assert.rejects(alpha.spaces.createChannel(spaceId, { name: '', kind: 'text' }), e => e instanceof NyaitterError && e.status === 400);
-    const message = await beta.spaces.sendMessage(spaceId, channelId, { content: 'space message persisted' });
-    assert.equal(message.message.content, 'space message persisted');
-    const messages = await beta.spaces.getMessages(spaceId, channelId);
-    assert.ok(messages.messages.some(row => row.id === message.message.id));
-    await assert.rejects(outsider.spaces.sendMessage(spaceId, channelId, { content: 'denied' }), e => e instanceof NyaitterError && e.status === 403);
-    assert.deepEqual(await beta.spaces.deleteMessage(spaceId, message.message.id), { deleted: true });
-    assert.equal((await beta.spaces.leave(spaceId)).removed, true);
-    await assert.rejects(alpha.spaces.leave(spaceId), e => e instanceof NyaitterError && e.status === 409);
-    assert.equal((await beta.spaces.join(spaceId)).already, false);
-    assert.equal((await beta.spaces.join(spaceId)).already, true);
-    assert.deepEqual(await alpha.spaces.delete(spaceId), { deleted: true });
+  await t.test('Stage spaces expose details and enforce owner and member permissions', async () => {
+    const betaId = (await beta.getMe()).user.id;
+    const { stage } = await alpha.calls.createStage({ name: 'SDK live space', inviteIds: [betaId] });
+    const path = `/spaces/${stage.id}`;
+    const detail = await outsider.calls.getStageMembership(stage.id);
+    assert.equal(detail.space.id, stage.id);
+    assert.ok(detail.channels.length > 0);
+    await assert.rejects(outsider.calls.updateStageVisibility(stage.id, { visibility: 'private' }),
+      e => e instanceof NyaitterError && e.status === 403);
+    const updated = await alpha.calls.updateStageVisibility(stage.id, { visibility: 'private' });
+    assert.equal(updated.space.visibility, 'private');
+    assert.deepEqual(await beta.request('POST', `${path}/leave`), { removed: true });
+    assert.deepEqual(await beta.request('POST', `${path}/leave`), { removed: false });
+    await assert.rejects(alpha.request('POST', `${path}/leave`), e => e instanceof NyaitterError && e.status === 409);
+    await alpha.calls.updateStage(stage.id, { status: 'ended' });
   });
 
   await t.test('Groups initialize roles, enforce owner permissions, and deliver invite notifications', async () => {
@@ -441,7 +461,7 @@ test('SDK calls isolated in-memory Server routes over HTTP (auth, permissions, v
     assert.ok(groupInvite, 'group invite should asynchronously create a recipient notification');
     assert.ok(outsiderNotifications.notification_unread_count >= 1);
     await assert.rejects(anonymous.notifications.list(), e => e instanceof NyaitterError && e.status === 401);
-    await assert.rejects(alpha.notifications.markAsRead(groupInvite.id), e => e instanceof NyaitterError && e.status === 403);
+    await assert.rejects(alpha.notifications.markAsRead(groupInvite.id), e => e instanceof NyaitterError && e.status === 404);
     assert.equal((await outsider.notifications.markAsRead(groupInvite.id)).success, true);
     const clicked = await outsider.notifications.markAsClicked(groupInvite.id);
     assert.equal(clicked.clicked, true);
@@ -481,7 +501,7 @@ test('SDK calls isolated in-memory Server routes over HTTP (auth, permissions, v
     await assert.rejects(anonymous.notes.listForPosts([postId]), e => e instanceof NyaitterError && e.status === 401);
     await assert.rejects(beta.notes.listForPosts([]), e => e instanceof NyaitterError && e.status === 400);
     await assert.rejects(beta.notes.rate(noteId, { helpful: true }), e => e instanceof NyaitterError && e.status === 400);
-    await assert.rejects(outsider.notes.delete(noteId), e => e instanceof NyaitterError && e.status === 403);
+    await assert.rejects(outsider.notes.delete(noteId), e => e instanceof NyaitterError && e.status === 404);
     assert.equal((await beta.notes.delete(noteId)).success, true);
   });
 
@@ -497,7 +517,7 @@ test('SDK calls isolated in-memory Server routes over HTTP (auth, permissions, v
       const result = await alpha.posts.list({ tab: 'all', limit: 50 });
       const row = result.posts?.find(post => post.content === 'SDK live poll post');
       pollPostId = row?.id;
-      poll = row?.poll;
+      poll = row?.attachments?.find(attachment => attachment.type === 'poll')?.poll;
       if (!poll) await sleep(50);
     }
     assert.ok(pollPostId && poll?.id, 'queued poll post should expose its poll attachment');
@@ -516,7 +536,7 @@ test('SDK calls isolated in-memory Server routes over HTTP (auth, permissions, v
     assert.deepEqual(voted.poll.my_votes, [1]);
     const reread = await alpha.polls.get(poll.id);
     assert.equal(reread.poll.options[0].votes_count, 1, 'vote is persisted in the in-memory poll state');
-    await assert.rejects(alpha.polls.vote('missing-poll-id', { optionIds: [1] }), e => e instanceof NyaitterError && e.status === 400);
+    await assert.rejects(alpha.polls.vote('missing-poll-id', { optionIds: [1] }), e => e instanceof NyaitterError && e.status === 404);
 
     await assert.rejects(anonymous.ranking.getMe(), e => e instanceof NyaitterError && e.status === 401);
     const myRanks = await alpha.ranking.getMe();
@@ -535,7 +555,10 @@ test('SDK calls isolated in-memory Server routes over HTTP (auth, permissions, v
     assert.equal(rules.success, true);
     assert.equal(typeof rules.rules, 'string');
     assert.equal(typeof rules.updated_at, 'string');
-    assert.deepEqual(await anonymous.system.getRules(), rules);
+    const systemRules = await anonymous.system.getRules();
+    assert.equal(systemRules.success, true);
+    assert.equal(systemRules.rules, rules.rules);
+    assert.ok(Number.isFinite(Date.parse(systemRules.updated_at)));
 
     await assert.rejects(anonymous.oembed.get(''), e => e instanceof NyaitterError && e.status === 400);
     await assert.rejects(anonymous.oembed.get('https://nyaitter.test/posts/987654321'), e => e instanceof NyaitterError && e.status === 404);
@@ -550,13 +573,17 @@ test('SDK calls isolated in-memory Server routes over HTTP (auth, permissions, v
 
   await t.test('push subscription routes require a session principal and validate same-origin input', async () => {
     await assert.rejects(anonymous.push.getConfig(), e => e instanceof NyaitterError && e.status === 401);
+    const origin = new URL(baseUrl()).origin;
+    const options = { headers: { Origin: origin } };
+    await assert.rejects(alpha.push.unsubscribe('invalid endpoint'),
+      e => e instanceof NyaitterError && e.status === 403);
     const config = await alpha.push.getConfig();
     assert.equal(config.enabled, true);
     assert.equal(typeof config.vapid_public_key, 'string');
     assert.equal(typeof config.subscription_count, 'number');
-    await assert.rejects(alpha.push.subscribe({ subscription: { endpoint: 'https://fcm.googleapis.com/fcm/send/x', keys: { p256dh: 'short', auth: 'short' } } }),
+    await assert.rejects(alpha.push.subscribe({ subscription: { endpoint: 'https://fcm.googleapis.com/fcm/send/x', keys: { p256dh: 'short', auth: 'short' } } }, options),
       e => e instanceof NyaitterError && e.status === 400);
-    await assert.rejects(alpha.push.unsubscribe('https://example.test/not-a-push-endpoint'),
+    await assert.rejects(alpha.push.unsubscribe('invalid endpoint', options),
       e => e instanceof NyaitterError && e.status === 400);
     const endpoint = `https://fcm.googleapis.com/fcm/send/sdk-live-${Date.now()}`;
     const subscription = {
@@ -564,10 +591,10 @@ test('SDK calls isolated in-memory Server routes over HTTP (auth, permissions, v
       expirationTime: null,
       keys: { p256dh: 'A'.repeat(64), auth: 'B'.repeat(24) },
     };
-    assert.deepEqual(await alpha.push.subscribe({ subscription }), { success: true });
+    assert.deepEqual(await alpha.push.subscribe({ subscription }, options), { success: true });
     const subscribed = await alpha.push.getConfig();
     assert.equal(subscribed.subscription_count, config.subscription_count + 1);
-    assert.deepEqual(await alpha.push.unsubscribe(endpoint), { success: true });
+    assert.deepEqual(await alpha.push.unsubscribe(endpoint, options), { success: true });
     assert.equal((await alpha.push.getConfig()).subscription_count, config.subscription_count);
   });
 
@@ -601,10 +628,10 @@ test('SDK calls isolated in-memory Server routes over HTTP (auth, permissions, v
     assert.ok(imposter.imposter?.id);
     const imposterId = imposter.imposter.id;
     assert.ok((await alpha.imposters.list()).imposters.some(row => row.id === imposterId));
-    const withMember = await alpha.imposters.addMember(imposterId, { userId: betaId, role: 'operator' });
-    assert.ok(withMember.imposter);
+    const withMember = await alpha.imposters.addMember(imposterId, { userId: betaId });
+    assert.ok(withMember.imposter.imposter.members.some(member => member.user_id === betaId && member.role === 'editor'));
     const promoted = await alpha.imposters.updateMemberRole(imposterId, betaId, { role: 'manager' });
-    assert.ok(promoted.imposter);
+    assert.ok(promoted.imposter.imposter.members.some(member => member.user_id === betaId && member.role === 'manager'));
     assert.ok((await alpha.imposters.removeMember(imposterId, betaId)).imposter);
     assert.equal((await alpha.imposters.delete(imposterId)).success, true);
     await assert.rejects(beta.imposters.delete(imposterId), e => e instanceof NyaitterError && e.status >= 400);
@@ -631,7 +658,11 @@ test('SDK calls isolated in-memory Server routes over HTTP (auth, permissions, v
   });
 
   await t.test('call stage routes create, expose, and update real in-memory stage state', async () => {
-    await assert.rejects(anonymous.calls.createStage({ name: 'anonymous stage' }), e => e instanceof NyaitterError && e.status === 401);
+    await assert.rejects(anonymous.calls.createStage({ name: 'private guest stage', visibility: 'private' }),
+      e => e instanceof NyaitterError && e.status === 403);
+    const guestStage = await anonymous.calls.createStage({ name: 'guest stage' });
+    assert.equal(guestStage.stage.status, 'live');
+    assert.equal((await anonymous.calls.getStage(guestStage.stage.id)).guest, true);
     const created = await alpha.calls.createStage({ name: 'SDK live call stage', allowGuestJoin: true });
     const stageId = created.stage?.id;
     assert.ok(stageId);

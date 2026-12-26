@@ -117,8 +117,12 @@ export declare class RealtimeClient {
      * @returns {this}
      */
     off(event: string, handler: Function): this;
-    /** @internal */
-    _emit(event: any, data: any): void;
+    /**
+     * @internal
+     * @param {string} event
+     * @param {unknown} [data]
+     */
+    _emit(event: string, data?: unknown): void;
     /**
      * WebSocket に接続します。
      * 接続が確立すると `'open'` イベントが発火します。
@@ -132,10 +136,10 @@ export declare class RealtimeClient {
         autoReconnect?: boolean;
         reconnectDelayMs?: number;
     }): Promise<void>;
-    /** @internal */
-    _connect(): Promise<any>;
-    /** @internal */
-    _handleMessage(raw: any): void;
+    /** @internal @returns {Promise<void>} */
+    _connect(): Promise<void>;
+    /** @internal @param {unknown} raw */
+    _handleMessage(raw: unknown): void;
     /** @internal */
     _startPing(): void;
     /** @internal */
@@ -194,7 +198,7 @@ export declare class RealtimeClient {
      * @example
      * realtime.joinCall({ kind: 'dm', id: 'dm_group_id' });
      */
-    joinCall({ kind, id, requestId, muted, camera }?: {
+    joinCall(params: {
         kind: 'stage' | 'dm';
         id: string | number;
         requestId?: string;
@@ -225,7 +229,7 @@ export declare class RealtimeClient {
      * @param {string|number} [params.kind] - 対象ルームの種類（既定は参加中のルーム）
      * @param {string|number} [params.id] - 対象ルームの ID（既定は参加中のルーム）
      */
-    sendCallSignal({ to, data, kind, id }?: {
+    sendCallSignal(params: {
         to: string | number;
         data: object;
         kind?: string | number;
@@ -259,7 +263,7 @@ export declare class RealtimeClient {
      * @param {string|number} [params.kind]
      * @param {string|number} [params.id]
      */
-    moderateCall({ target, action, kind, id }?: {
+    moderateCall(params: {
         target: string | number;
         action: 'mute' | 'camera' | 'chat' | 'kick' | 'pin' | 'promote' | 'demote';
         kind?: string | number;
@@ -275,7 +279,7 @@ export declare class RealtimeClient {
      * @param {string|number} [params.kind]
      * @param {string|number} [params.id]
      */
-    setCallScreen({ active, streamId, stream_id, kind, id }?: {
+    setCallScreen(params: {
         active: boolean;
         streamId?: string;
         stream_id?: string;
@@ -290,7 +294,7 @@ export declare class RealtimeClient {
      * @param {string|number} [params.kind]
      * @param {string|number} [params.id]
      */
-    sendCallChat({ text, kind, id }?: {
+    sendCallChat(params: {
         text: string;
         kind?: string | number;
         id?: string | number;
@@ -303,7 +307,7 @@ export declare class RealtimeClient {
      * @param {string|number} [params.kind]
      * @param {string|number} [params.id]
      */
-    deleteCallChatMessage({ messageId, kind, id }?: {
+    deleteCallChatMessage(params: {
         messageId: string;
         kind?: string | number;
         id?: string | number;
@@ -327,7 +331,7 @@ export declare class RealtimeClient {
      * @param {string|number} [params.kind]
      * @param {string|number} [params.id]
      */
-    sendCallTranscript({ text, kind, id }?: {
+    sendCallTranscript(params: {
         text: string;
         kind?: string | number;
         id?: string | number;
@@ -360,7 +364,7 @@ export declare class RealtimeClient {
      * @param {boolean} [params.muted] - 初期ミュート状態
      * @param {boolean} [params.deafened] - 初期スピーカーオフ状態
      */
-    joinSpaceVoice({ spaceId, channelId, muted, deafened }?: {
+    joinSpaceVoice(params: {
         spaceId: string | number;
         channelId: string | number;
         muted?: boolean;
@@ -373,7 +377,7 @@ export declare class RealtimeClient {
      * @param {string|number} params.spaceId - スペース ID
      * @param {string|number} params.channelId - ボイスチャンネル ID
      */
-    leaveSpaceVoice({ spaceId, channelId }?: {
+    leaveSpaceVoice(params: {
         spaceId: string | number;
         channelId: string | number;
     }): void;
@@ -387,7 +391,7 @@ export declare class RealtimeClient {
      * @param {boolean} [params.muted]
      * @param {boolean} [params.deafened]
      */
-    setSpaceVoiceState({ spaceId, channelId, muted, deafened }?: {
+    setSpaceVoiceState(params: {
         spaceId: string | number;
         channelId: string | number;
         muted?: boolean;
@@ -403,7 +407,7 @@ export declare class RealtimeClient {
      * @param {string|number} params.toUserId - 送信先のユーザー ID
      * @param {object} params.data - `{ description }` または `{ candidate }`
      */
-    sendSpaceSignal({ spaceId, channelId, toUserId, data }?: {
+    sendSpaceSignal(params: {
         spaceId: string | number;
         channelId: string | number;
         toUserId: string | number;
@@ -416,7 +420,7 @@ export declare class RealtimeClient {
      * @param {object} params
      * @param {string} params.instanceId - インスタンス ID
      */
-    joinConnect({ instanceId }?: {
+    joinConnect(params: {
         instanceId: string;
     }): void;
     /**
@@ -425,7 +429,7 @@ export declare class RealtimeClient {
      * @param {object} params
      * @param {string} params.instanceId - インスタンス ID
      */
-    leaveConnect({ instanceId }?: {
+    leaveConnect(params: {
         instanceId: string;
     }): void;
     /**
@@ -437,7 +441,7 @@ export declare class RealtimeClient {
      * @param {string|number} params.toUserId - 送信先のユーザー ID
      * @param {object} params.data - `{ description }` または `{ candidate }`
      */
-    sendConnectSignal({ instanceId, toUserId, data }?: {
+    sendConnectSignal(params: {
         instanceId: string;
         toUserId: string | number;
         data: object;

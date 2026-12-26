@@ -96,7 +96,7 @@ test('DM single delete uses the registered route; removed legacy DM operations a
   assert.deepEqual(requests.map(({ options }) => options.method), ['DELETE']);
   assert.deepEqual(requests.map(({ url }) => url.pathname), ['/api/dm/dm-id/messages/message-id']);
   // 0.2.0 で旧互換メソッドは削除した（現行Serverに対応ルートがないため）。
-  for (const method of ['addMember', 'removeMember', 'addReaction', 'removeReaction']) {
+  for (const method of ['addMember', 'removeMember']) {
     assert.equal(typeof client.dm[method], 'undefined', `client.dm.${method} must not exist`);
   }
 });

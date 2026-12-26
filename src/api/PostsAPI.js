@@ -16,22 +16,35 @@ export class PostsAPI {
     return this._client._get('/posts', { tab, limit, offset, before_id: beforeId, since_id: sinceId, cursor, order });
   }
 
-  /** 投稿のアクティビティを取得します。 */
+  /**
+   * 投稿のアクティビティを取得します。
+   * @param {number} postId
+   */
   getActivity(postId) {
     return this._client._get(`/posts/${encodeURIComponent(postId)}/activity`);
   }
 
-  /** 投稿にいいねしたユーザーを取得します。 */
+  /**
+   * 投稿にいいねしたユーザーを取得します。
+   * @param {number} postId
+   * @param {{limit?: number, offset?: number}} [params]
+   */
   getLikes(postId, { limit = 50, offset } = {}) {
     return this._client._get(`/posts/${encodeURIComponent(postId)}/likes`, { limit, offset });
   }
 
-  /** 投稿を低評価します。 */
+  /**
+   * 投稿を低評価します。
+   * @param {number} postId
+   */
   dislike(postId) {
     return this._client._post(`/posts/${encodeURIComponent(postId)}/dislike`, {});
   }
 
-  /** 管理者として投稿を削除します。 */
+  /**
+   * 管理者として投稿を削除します。
+   * @param {number} postId
+   */
   adminDelete(postId) {
     return this._client._delete(`/posts/admin/${encodeURIComponent(postId)}`);
   }
@@ -128,7 +141,8 @@ export class PostsAPI {
    * @example
    * const { posts } = await client.posts.search({ query: 'ねこ' });
    */
-  search({ query, limit = 20, offset = 0, beforeId, cursor } = {}) {
+  search(params) {
+    const { query, limit = 20, offset = 0, beforeId, cursor } = params ?? {};
     return this._client._get('/posts/search', {
       q: query,
       limit,
@@ -154,6 +168,7 @@ export class PostsAPI {
    * @param {number} [params.beforeId] - カーソル
    * @param {string} [params.cursor] - キーセットカーソル
    * @param {'latest'|'oldest'|'recommended'} [params.order] - 並び順
+   * @param {import('../NyaitterClient.js').RequestOptions} [options]
    * @returns {Promise<{ posts: object[], has_more: boolean, next_cursor: any, context?: any, meta?: any }>}
    */
   getPage({
@@ -370,7 +385,8 @@ export class PostsAPI {
    * @param {'everyone'|'following'|'mentioned_only'} [params.replyControl] - 返信可能範囲
    * @returns {Promise<{ success: boolean, queued: boolean, action_id?: string }>}
    */
-  update(postId, { content, attachments, mask, maskReason, lock, replyControl } = {}) {
+  update(postId, params) {
+    const { content, attachments, mask, maskReason, lock, replyControl } = params ?? {};
     return this._client._put(`/posts/${encodeURIComponent(postId)}`, {
       content,
       attachments,
@@ -383,6 +399,8 @@ export class PostsAPI {
 
   /**
    * `update()` のエイリアスです。
+   * @param {number} postId
+   * @param {Parameters<PostsAPI['update']>[1]} params
    */
   edit(postId, params) {
     return this.update(postId, params);
@@ -464,6 +482,7 @@ export class PostsAPI {
    * @param {number} postId - 投稿 ID
    * @param {object} [params]
    * @param {number} [params.limit=50] - 取得件数
+   * @param {number} [params.offset]
    * @returns {Promise<{ reposts: object[] }>}
    */
   getReposts(postId, { limit = 50, offset } = {}) {

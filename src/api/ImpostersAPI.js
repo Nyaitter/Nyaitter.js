@@ -30,7 +30,8 @@ export class ImpostersAPI {
    * @example
    * const { imposter } = await client.imposters.create({ name: '広報用インポスター' });
    */
-  create({ name } = {}) {
+  create(params) {
+    const { name } = params ?? {};
     return this._client._post('/imposters', { name });
   }
 
@@ -40,10 +41,11 @@ export class ImpostersAPI {
    * @param {number} imposterId - インポスターのユーザー ID
    * @param {object} params
    * @param {number} params.userId - 追加するユーザー ID
-   * @param {'operator'|'manager'} [params.role='operator'] - 権限ロール
+   * @param {'editor'|'manager'} [params.role='editor'] - 権限ロール
    * @returns {Promise<{ imposter: object }>}
    */
-  addMember(imposterId, { userId, role = 'operator' } = {}) {
+  addMember(imposterId, params) {
+    const { userId, role = 'editor' } = params ?? {};
     return this._client._post(`/imposters/${encodeURIComponent(imposterId)}/members`, {
       user_id: userId,
       role,
@@ -56,10 +58,11 @@ export class ImpostersAPI {
    * @param {number} imposterId - インポスターのユーザー ID
    * @param {number} memberId - 運用者のユーザー ID
    * @param {object} params
-   * @param {'operator'|'manager'} params.role - 新しい権限ロール
+   * @param {'editor'|'manager'} params.role - 新しい権限ロール
    * @returns {Promise<{ imposter: object }>}
    */
-  updateMemberRole(imposterId, memberId, { role } = {}) {
+  updateMemberRole(imposterId, memberId, params) {
+    const { role } = params ?? {};
     return this._client._patch(`/imposters/${encodeURIComponent(imposterId)}/members/${encodeURIComponent(memberId)}`, {
       role,
     });

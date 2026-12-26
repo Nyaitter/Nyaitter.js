@@ -28,7 +28,7 @@ export declare class ImpostersAPI {
      * @example
      * const { imposter } = await client.imposters.create({ name: '広報用インポスター' });
      */
-    create({ name }?: {
+    create(params: {
         name: string;
     }): Promise<{
         imposter: object;
@@ -39,12 +39,12 @@ export declare class ImpostersAPI {
      * @param {number} imposterId - インポスターのユーザー ID
      * @param {object} params
      * @param {number} params.userId - 追加するユーザー ID
-     * @param {'operator'|'manager'} [params.role='operator'] - 権限ロール
+     * @param {'editor'|'manager'} [params.role='editor'] - 権限ロール
      * @returns {Promise<{ imposter: object }>}
      */
-    addMember(imposterId: number, { userId, role }?: {
+    addMember(imposterId: number, params: {
         userId: number;
-        role?: 'operator' | 'manager';
+        role?: 'editor' | 'manager';
     }): Promise<{
         imposter: object;
     }>;
@@ -54,11 +54,11 @@ export declare class ImpostersAPI {
      * @param {number} imposterId - インポスターのユーザー ID
      * @param {number} memberId - 運用者のユーザー ID
      * @param {object} params
-     * @param {'operator'|'manager'} params.role - 新しい権限ロール
+     * @param {'editor'|'manager'} params.role - 新しい権限ロール
      * @returns {Promise<{ imposter: object }>}
      */
-    updateMemberRole(imposterId: number, memberId: number, { role }?: {
-        role: 'operator' | 'manager';
+    updateMemberRole(imposterId: number, memberId: number, params: {
+        role: 'editor' | 'manager';
     }): Promise<{
         imposter: object;
     }>;

@@ -9,11 +9,23 @@ export declare class SystemAPI {
     getStatusResponse(): Promise<Response>;
     /** OpenAPI 仕様を取得します。 */
     getOpenApiSpec(): Promise<any>;
-    getApiSpecResponse(options: any): Promise<Response>;
-    getDocsResponse(options: any): Promise<Response>;
-    getDocResponse(docId: any, options: any): Promise<Response>;
-    getRulesResponse(options: any): Promise<Response>;
-    _getWithFallback(primaryPath: any, fallbackPath: any, options: any): Promise<Response>;
+    /** @param {import('../NyaitterClient.cjs').RequestOptions} [options] */
+    getApiSpecResponse(options?: import('../NyaitterClient.cjs').RequestOptions): Promise<Response>;
+    /** @param {import('../NyaitterClient.cjs').RequestOptions} [options] */
+    getDocsResponse(options?: import('../NyaitterClient.cjs').RequestOptions): Promise<Response>;
+    /**
+     * @param {string} docId
+     * @param {import('../NyaitterClient.cjs').RequestOptions} [options]
+     */
+    getDocResponse(docId: string, options?: import('../NyaitterClient.cjs').RequestOptions): Promise<Response>;
+    /** @param {import('../NyaitterClient.cjs').RequestOptions} [options] */
+    getRulesResponse(options?: import('../NyaitterClient.cjs').RequestOptions): Promise<Response>;
+    /**
+     * @param {string} primaryPath
+     * @param {string} fallbackPath
+     * @param {import('../NyaitterClient.cjs').RequestOptions} [options]
+     */
+    _getWithFallback(primaryPath: string, fallbackPath: string, options?: import('../NyaitterClient.cjs').RequestOptions): Promise<Response>;
     /**
      * サーバーの稼働状態・制限値・認証プロバイダー設定を取得します。
      *

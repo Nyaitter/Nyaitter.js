@@ -15,7 +15,7 @@ export declare class TranslateAPI {
      * @param {string} [params.sourceLanguage] - 翻訳元の言語コード。省略時は自動で判定されます
      * @returns {Promise<{ translated_text: string, source_language: string|null, target_language: string, cached: boolean }>}
      */
-    translate({ text, targetLanguage, sourceLanguage }?: {
+    translate(params: {
         text: string;
         targetLanguage: string;
         sourceLanguage?: string;
@@ -34,7 +34,7 @@ export declare class TranslateAPI {
      * @param {string} [params.sourceLanguage] - 翻訳元の言語コード。省略時は自動で判定されます
      * @returns {Promise<{ translations: object[] }>}
      */
-    translateMany({ texts, targetLanguage, sourceLanguage }?: {
+    translateMany(params: {
         texts: string[];
         targetLanguage: string;
         sourceLanguage?: string;

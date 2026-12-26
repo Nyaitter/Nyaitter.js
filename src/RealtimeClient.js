@@ -78,7 +78,7 @@ const CONNECT_EVENTS = {
 
 /**
  * サーバーの `connect_*` ペイロード（snake_case）をクライアント側の形へ変換します。
- * @param {object} data
+ * @param {Record<string, unknown>} data
  * @returns {object}
  */
 function normalizeConnectEvent(data) {
@@ -109,7 +109,7 @@ function normalizeConnectEvent(data) {
 
 /**
  * サーバーの `space_*` ペイロード（snake_case）をクライアント側の形へ変換します。
- * @param {object} data
+ * @param {Record<string, unknown>} data
  * @returns {object}
  */
 function normalizeSpaceEvent(data) {
@@ -233,7 +233,11 @@ export class RealtimeClient {
     return this;
   }
 
-  /** @internal */
+  /**
+   * @internal
+   * @param {string} event
+   * @param {unknown} [data]
+   */
   _emit(event, data) {
     for (const handler of this._listeners.get(event) ?? []) {
       try {
@@ -259,7 +263,7 @@ export class RealtimeClient {
     return this._connect();
   }
 
-  /** @internal */
+  /** @internal @returns {Promise<void>} */
   _connect() {
     return new Promise((resolve, reject) => {
       const base = this._client._baseUrl.replace(/^http/, 'ws');
@@ -287,6 +291,7 @@ export class RealtimeClient {
         resolve();
       };
 
+      /** @param {string|{data?: unknown, toString(): string}} event */
       const onMessage = (event) => {
         const raw = typeof event === 'string' ? event : (event?.data ?? event);
         this._handleMessage(raw);
@@ -300,6 +305,7 @@ export class RealtimeClient {
         }
       };
 
+      /** @param {unknown} err */
       const onError = (err) => {
         this._emit('error', err);
         reject(err);
@@ -312,18 +318,19 @@ export class RealtimeClient {
         ws.addEventListener('error', onError);
       } else if (typeof ws.on === 'function') {
         ws.on('open', onOpen);
-        ws.on('message', (data) => onMessage({ data: data.toString() }));
+        ws.on('message', (/** @type {{toString(): string}} */ data) => onMessage({ data: data.toString() }));
         ws.on('close', onClose);
         ws.on('error', onError);
       }
     });
   }
 
-  /** @internal */
+  /** @internal @param {unknown} raw */
   _handleMessage(raw) {
     let data;
     try {
-      data = typeof raw === 'string' ? JSON.parse(raw) : JSON.parse(raw.toString());
+      if (raw == null) return;
+      data = JSON.parse(raw.toString());
     } catch {
       return;
     }
@@ -412,7 +419,7 @@ export class RealtimeClient {
 
   /** @internal */
   _stopPing() {
-    clearInterval(this._pingInterval);
+    clearInterval(this._pingInterval ?? undefined);
     this._pingInterval = null;
   }
 
@@ -422,7 +429,7 @@ export class RealtimeClient {
    */
   disconnect() {
     this._shouldReconnect = false;
-    clearTimeout(this._reconnectTimer);
+    clearTimeout(this._reconnectTimer ?? undefined);
     this._stopPing();
     this._ws?.close();
     this._ws = null;
@@ -486,7 +493,8 @@ export class RealtimeClient {
    * @example
    * realtime.joinCall({ kind: 'dm', id: 'dm_group_id' });
    */
-  joinCall({ kind, id, requestId, muted, camera } = {}) {
+  joinCall(params) {
+    const { kind, id, requestId, muted, camera } = params ?? {};
     if (!kind || id === undefined || id === null) throw new Error('kind と id は必須です。');
     this._callRoom = { kind, id };
     this.send({ type: 'call:join', kind, id, request_id: requestId, muted, camera });
@@ -522,7 +530,8 @@ export class RealtimeClient {
    * @param {string|number} [params.kind] - 対象ルームの種類（既定は参加中のルーム）
    * @param {string|number} [params.id] - 対象ルームの ID（既定は参加中のルーム）
    */
-  sendCallSignal({ to, data, kind, id } = {}) {
+  sendCallSignal(params) {
+    const { to, data, kind, id } = params ?? {};
     const room = this._resolveCallRoom({ kind, id });
     this.send({ type: 'call:signal', ...room, to, data });
   }
@@ -558,7 +567,8 @@ export class RealtimeClient {
    * @param {string|number} [params.kind]
    * @param {string|number} [params.id]
    */
-  moderateCall({ target, action, kind, id } = {}) {
+  moderateCall(params) {
+    const { target, action, kind, id } = params ?? {};
     const room = this._resolveCallRoom({ kind, id });
     this.send({ type: 'call:moderate', ...room, target, action });
   }
@@ -573,7 +583,8 @@ export class RealtimeClient {
    * @param {string|number} [params.kind]
    * @param {string|number} [params.id]
    */
-  setCallScreen({ active, streamId, stream_id, kind, id } = {}) {
+  setCallScreen(params) {
+    const { active, streamId, stream_id, kind, id } = params ?? {};
     const room = this._resolveCallRoom({ kind, id });
     this.send({ type: 'call:screen', ...room, active, stream_id: streamId ?? stream_id });
   }
@@ -586,7 +597,8 @@ export class RealtimeClient {
    * @param {string|number} [params.kind]
    * @param {string|number} [params.id]
    */
-  sendCallChat({ text, kind, id } = {}) {
+  sendCallChat(params) {
+    const { text, kind, id } = params ?? {};
     const room = this._resolveCallRoom({ kind, id });
     this.send({ type: 'call:chat', ...room, text });
   }
@@ -599,7 +611,8 @@ export class RealtimeClient {
    * @param {string|number} [params.kind]
    * @param {string|number} [params.id]
    */
-  deleteCallChatMessage({ messageId, kind, id } = {}) {
+  deleteCallChatMessage(params) {
+    const { messageId, kind, id } = params ?? {};
     const room = this._resolveCallRoom({ kind, id });
     this.send({ type: 'call:chat-delete', ...room, message_id: messageId });
   }
@@ -624,7 +637,8 @@ export class RealtimeClient {
    * @param {string|number} [params.kind]
    * @param {string|number} [params.id]
    */
-  sendCallTranscript({ text, kind, id } = {}) {
+  sendCallTranscript(params) {
+    const { text, kind, id } = params ?? {};
     const room = this._resolveCallRoom({ kind, id });
     this.send({ type: 'call:transcript', ...room, text });
   }
@@ -670,7 +684,8 @@ export class RealtimeClient {
    * @param {boolean} [params.muted] - 初期ミュート状態
    * @param {boolean} [params.deafened] - 初期スピーカーオフ状態
    */
-  joinSpaceVoice({ spaceId, channelId, muted, deafened } = {}) {
+  joinSpaceVoice(params) {
+    const { spaceId, channelId, muted, deafened } = params ?? {};
     this.send({
       type: 'space:join_voice',
       spaceId: String(spaceId),
@@ -687,7 +702,8 @@ export class RealtimeClient {
    * @param {string|number} params.spaceId - スペース ID
    * @param {string|number} params.channelId - ボイスチャンネル ID
    */
-  leaveSpaceVoice({ spaceId, channelId } = {}) {
+  leaveSpaceVoice(params) {
+    const { spaceId, channelId } = params ?? {};
     this.send({ type: 'space:leave_voice', spaceId: String(spaceId), channelId: String(channelId) });
   }
 
@@ -701,7 +717,8 @@ export class RealtimeClient {
    * @param {boolean} [params.muted]
    * @param {boolean} [params.deafened]
    */
-  setSpaceVoiceState({ spaceId, channelId, muted, deafened } = {}) {
+  setSpaceVoiceState(params) {
+    const { spaceId, channelId, muted, deafened } = params ?? {};
     this.send({
       type: 'space:voice_state',
       spaceId: String(spaceId),
@@ -721,7 +738,8 @@ export class RealtimeClient {
    * @param {string|number} params.toUserId - 送信先のユーザー ID
    * @param {object} params.data - `{ description }` または `{ candidate }`
    */
-  sendSpaceSignal({ spaceId, channelId, toUserId, data } = {}) {
+  sendSpaceSignal(params) {
+    const { spaceId, channelId, toUserId, data } = params ?? {};
     this.send({
       type: 'space:signal',
       spaceId: String(spaceId),
@@ -738,7 +756,8 @@ export class RealtimeClient {
    * @param {object} params
    * @param {string} params.instanceId - インスタンス ID
    */
-  joinConnect({ instanceId } = {}) {
+  joinConnect(params) {
+    const { instanceId } = params ?? {};
     this.send({ type: 'connect:join', instanceId: String(instanceId) });
   }
 
@@ -748,7 +767,8 @@ export class RealtimeClient {
    * @param {object} params
    * @param {string} params.instanceId - インスタンス ID
    */
-  leaveConnect({ instanceId } = {}) {
+  leaveConnect(params) {
+    const { instanceId } = params ?? {};
     this.send({ type: 'connect:leave', instanceId: String(instanceId) });
   }
 
@@ -761,7 +781,8 @@ export class RealtimeClient {
    * @param {string|number} params.toUserId - 送信先のユーザー ID
    * @param {object} params.data - `{ description }` または `{ candidate }`
    */
-  sendConnectSignal({ instanceId, toUserId, data } = {}) {
+  sendConnectSignal(params) {
+    const { instanceId, toUserId, data } = params ?? {};
     this.send({
       type: 'connect:signal',
       instanceId: String(instanceId),

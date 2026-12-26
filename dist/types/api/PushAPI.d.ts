@@ -21,11 +21,12 @@ export declare class PushAPI {
      *
      * @param {object} params
      * @param {PushSubscription|object} params.subscription - ブラウザの PushSubscription オブジェクト
+     * @param {import('../NyaitterClient.js').RequestOptions} [options]
      * @returns {Promise<{ success: boolean }>}
      */
-    subscribe({ subscription }?: {
+    subscribe(params: {
         subscription: PushSubscription | object;
-    }): Promise<{
+    }, options?: import('../NyaitterClient.js').RequestOptions): Promise<{
         success: boolean;
     }>;
     /**
@@ -38,25 +39,27 @@ export declare class PushAPI {
      * @param {number|string} params.targetId - 引き継ぎ対象の ID
      * @param {number|string} params.exp - 署名の有効期限
      * @param {string} params.signature - HMAC-SHA256 署名
+     * @param {import('../NyaitterClient.js').RequestOptions} [options]
      * @returns {Promise<{ valid: boolean }>}
      */
-    verifyHandoff({ userId, notificationId, type, targetId, exp, signature }?: {
+    verifyHandoff(params: {
         userId: number | string;
         notificationId: number | string;
         type: string;
         targetId: number | string;
         exp: number | string;
         signature: string;
-    }): Promise<{
+    }, options?: import('../NyaitterClient.js').RequestOptions): Promise<{
         valid: boolean;
     }>;
     /**
      * PushSubscription の登録を解除します。
      *
      * @param {string} endpoint - 登録解除する購読エンドポイント URL
+     * @param {import('../NyaitterClient.js').RequestOptions} [options]
      * @returns {Promise<{ success: boolean }>}
      */
-    unsubscribe(endpoint: string): Promise<{
+    unsubscribe(endpoint: string, options?: import('../NyaitterClient.js').RequestOptions): Promise<{
         success: boolean;
     }>;
 }
