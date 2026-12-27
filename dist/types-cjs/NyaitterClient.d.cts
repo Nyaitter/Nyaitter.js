@@ -13,6 +13,9 @@
  * await client.posts.create({ content: 'こんにちは！' });
  */
 import { AuthAPI } from './api/AuthAPI.cjs';
+import { ListsAPI } from './api/ListsAPI.cjs';
+import { BookmarkFoldersAPI } from './api/BookmarkFoldersAPI.cjs';
+import { AnalyticsAPI } from './api/AnalyticsAPI.cjs';
 import { PostsAPI } from './api/PostsAPI.cjs';
 import { NotesAPI } from './api/NotesAPI.cjs';
 import { PollsAPI } from './api/PollsAPI.cjs';
@@ -63,6 +66,9 @@ export declare class NyaitterClient {
     _WebSocket: any;
     auth: AuthAPI;
     posts: PostsAPI;
+    analytics: AnalyticsAPI;
+    bookmarkFolders: BookmarkFoldersAPI;
+    lists: ListsAPI;
     notes: NotesAPI;
     polls: PollsAPI;
     users: UsersAPI;

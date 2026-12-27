@@ -143,6 +143,8 @@ export declare class PostsAPI {
      * @param {string} [params.cursor] - キーセットカーソル
      * @returns {Promise<{ posts: object[], has_next?: boolean, next_cursor?: any }>}
      *
+     * `query` に `to:`、`has:image`、`has:video`、`lang:` を含められます。
+     *
      * @example
      * const { posts } = await client.posts.search({ query: 'ねこ' });
      */
@@ -325,7 +327,7 @@ export declare class PostsAPI {
      * @param {string} [params.content] - 投稿本文
      * @param {number} [params.replyToId] - 返信先の投稿 ID
      * @param {number} [params.quoteId] - 引用・リポストする投稿 ID
-     * @param {Array<object>} [params.attachments] - 添付ファイル/投票一覧
+     * @param {Array<object>} [params.attachments] - 添付ファイル/投票一覧。画像の代替テキストは alt に指定します。
      * @param {boolean} [params.mask=false] - 閲覧注意マスクフラグ
      * @param {string} [params.maskReason] - 閲覧注意マスクの理由
      * @param {boolean} [params.lock=false] - フォロワー限定公開フラグ
@@ -335,6 +337,9 @@ export declare class PostsAPI {
      * @param {'everyone'|'following'|'mentioned_only'} [params.replyControl='everyone'] - 返信可能範囲
      * @param {number} [params.postAsUserId] - インポスター等の代理投稿ユーザーID
      * @param {string|null} [params.scheduledAt] - 投稿日時
+     * @param {'public'|'followers'|'mutual'|'private'} [params.visibility] - 公開範囲
+     * @param {boolean} [params.isArticle] - 長文記事として投稿する
+     * @param {string|null} [params.articleTitle] - 記事のタイトル
      * @param {string} [params.clientNonce] - 投稿の重複防止キー。省略時は自動生成します
      * @param {object} [options]
      * @param {AbortSignal} [options.signal] - 送信を中断するシグナル
@@ -344,7 +349,7 @@ export declare class PostsAPI {
      * // 通常投稿
      * await client.posts.create({ content: 'こんにちは！' });
      */
-    create({ content, replyToId, quoteId, attachments, mask, maskReason, lock, announcement, groupId, groupAnnouncement, replyControl, postAsUserId, scheduledAt, clientNonce, }?: {
+    create({ content, replyToId, quoteId, attachments, mask, maskReason, lock, announcement, groupId, groupAnnouncement, replyControl, postAsUserId, scheduledAt, clientNonce, visibility, isArticle, articleTitle, }?: {
         content?: string;
         replyToId?: number;
         quoteId?: number;
@@ -358,6 +363,9 @@ export declare class PostsAPI {
         replyControl?: 'everyone' | 'following' | 'mentioned_only';
         postAsUserId?: number;
         scheduledAt?: string | null;
+        visibility?: 'public' | 'followers' | 'mutual' | 'private';
+        isArticle?: boolean;
+        articleTitle?: string | null;
         clientNonce?: string;
     }, options?: {
         signal?: AbortSignal;
@@ -372,11 +380,13 @@ export declare class PostsAPI {
      * @param {number} postId - 投稿 ID
      * @param {object} params
      * @param {string} params.content - 更新後の投稿本文
-     * @param {Array<object>} [params.attachments] - 添付ファイル
+     * @param {Array<object>} [params.attachments] - 添付ファイル。画像の代替テキストは alt に指定します。
      * @param {boolean} [params.mask] - 閲覧注意マスク
      * @param {string} [params.maskReason] - 閲覧注意マスクの理由
      * @param {boolean} [params.lock] - 鍵
      * @param {'everyone'|'following'|'mentioned_only'} [params.replyControl] - 返信可能範囲
+     * @param {boolean} [params.isArticle] - 長文記事として保存する
+     * @param {string|null} [params.articleTitle] - 記事のタイトル
      * @returns {Promise<{ success: boolean, queued: boolean, action_id?: string }>}
      */
     update(postId: number, params: {
@@ -386,6 +396,8 @@ export declare class PostsAPI {
         maskReason?: string;
         lock?: boolean;
         replyControl?: 'everyone' | 'following' | 'mentioned_only';
+        isArticle?: boolean;
+        articleTitle?: string | null;
     }): Promise<{
         success: boolean;
         queued: boolean;

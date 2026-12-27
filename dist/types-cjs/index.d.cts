@@ -52,3 +52,6 @@ export { ExtensionsAPI } from './api/ExtensionsAPI.cjs';
 export { TranslateAPI } from './api/TranslateAPI.cjs';
 export { DecorationsAPI } from './api/DecorationsAPI.cjs';
 export { HubAPI } from './api/HubAPI.cjs';
+export { ListsAPI } from './api/ListsAPI.cjs';
+export { BookmarkFoldersAPI } from './api/BookmarkFoldersAPI.cjs';
+export { AnalyticsAPI } from './api/AnalyticsAPI.cjs';

@@ -19,8 +19,10 @@ var __toCommonJS = (mod) => __copyProps(__defProp({}, "__esModule", { value: tru
 // src/index.js
 var index_exports = {};
 __export(index_exports, {
+  AnalyticsAPI: () => AnalyticsAPI,
   AppealsAPI: () => AppealsAPI,
   AuthAPI: () => AuthAPI,
+  BookmarkFoldersAPI: () => BookmarkFoldersAPI,
   CallsAPI: () => CallsAPI,
   ConnectAPI: () => ConnectAPI,
   DecorationsAPI: () => DecorationsAPI,
@@ -29,6 +31,7 @@ __export(index_exports, {
   GroupsAPI: () => GroupsAPI,
   HubAPI: () => HubAPI,
   ImpostersAPI: () => ImpostersAPI,
+  ListsAPI: () => ListsAPI,
   NotesAPI: () => NotesAPI,
   NotificationsAPI: () => NotificationsAPI,
   NyaitterAuthAPI: () => NyaitterAuthAPI,
@@ -56,7 +59,7 @@ __export(index_exports, {
 module.exports = __toCommonJS(index_exports);
 
 // src/version.js
-var SDK_VERSION = "0.3.15";
+var SDK_VERSION = "0.3.16";
 
 // src/api/AuthAPI.js
 var AuthAPI = class {
@@ -304,6 +307,116 @@ var AuthAPI = class {
   }
 };
 
+// src/api/ListsAPI.js
+var ListsAPI = class {
+  /** @param {import('../NyaitterClient.js').NyaitterClient} client */
+  constructor(client) {
+    this._client = client;
+  }
+  /** @param {ListPage & { ownerId?: number }} [params] */
+  list({ ownerId, ...page } = {}) {
+    return this._client._get("/lists", { ...page, owner_id: ownerId });
+  }
+  /** @param {ListPage} [page] */
+  subscriptions(page) {
+    return this._client._get("/lists/subscriptions", page);
+  }
+  /** @param {ListFields} fields */
+  create({ name, isPrivate }) {
+    return this._client._post("/lists", { name, is_private: isPrivate });
+  }
+  /** @param {string} id */
+  get(id) {
+    return this._client._get(listPath(id));
+  }
+  /** @param {string} id @param {Partial<ListFields>} fields */
+  update(id, { name, isPrivate }) {
+    return this._client._patch(listPath(id), { name, is_private: isPrivate });
+  }
+  /** @param {string} id */
+  delete(id) {
+    return this._client._delete(listPath(id));
+  }
+  /** @param {string} id @param {ListPage} [page] */
+  members(id, page) {
+    return this._client._get(listPath(id) + "/members", page);
+  }
+  /** @param {string} id @param {number} userId */
+  addMember(id, userId) {
+    return this._client._put(listPath(id) + "/members/" + encodeURIComponent(userId), {});
+  }
+  /** @param {string} id @param {number} userId */
+  removeMember(id, userId) {
+    return this._client._delete(listPath(id) + "/members/" + encodeURIComponent(userId));
+  }
+  /** @param {string} id */
+  subscribe(id) {
+    return this._client._put(listPath(id) + "/subscription", {});
+  }
+  /** @param {string} id */
+  unsubscribe(id) {
+    return this._client._delete(listPath(id) + "/subscription");
+  }
+  /** @param {string} id @param {ListPage} [page] */
+  timeline(id, page) {
+    return this._client._get(listPath(id) + "/timeline", page);
+  }
+};
+function listPath(id) {
+  return "/lists/" + encodeURIComponent(id);
+}
+
+// src/api/BookmarkFoldersAPI.js
+var BookmarkFoldersAPI = class {
+  /** @param {import('../NyaitterClient.js').NyaitterClient} client */
+  constructor(client) {
+    this._client = client;
+  }
+  /** @param {FolderPage} [page] */
+  list(page) {
+    return this._client._get("/bookmark-folders", page);
+  }
+  /** @param {string} name */
+  create(name) {
+    return this._client._post("/bookmark-folders", { name });
+  }
+  /** @param {string} id @param {string} name */
+  update(id, name) {
+    return this._client._patch(folderPath(id), { name });
+  }
+  /** @param {string} id */
+  delete(id) {
+    return this._client._delete(folderPath(id));
+  }
+  /** @param {number} postId @param {string} folderId */
+  movePost(postId, folderId) {
+    return this._client._put("/bookmark-folders/posts/" + encodeURIComponent(postId), { folder_id: folderId });
+  }
+  /** @param {string} id @param {FolderPage} [page] */
+  posts(id, page) {
+    return this._client._get(folderPath(id) + "/posts", page);
+  }
+};
+function folderPath(id) {
+  return "/bookmark-folders/" + encodeURIComponent(id);
+}
+
+// src/api/AnalyticsAPI.js
+var AnalyticsAPI = class {
+  /** @param {import('../NyaitterClient.js').NyaitterClient} client */
+  constructor(client) {
+    this._client = client;
+  }
+  /** @param {{ days?: 7 | 28 }} [params] */
+  overview(params) {
+    return this._client._get("/analytics/overview", params);
+  }
+  /** @param {{ days?: 7 | 28, limit?: number }} [params] */
+  posts(params) {
+    return this._client._get("/analytics/posts", params);
+  }
+};
+
 // src/api/PostsAPI.js
 var PostsAPI = class {
   /** @param {import('../NyaitterClient.js').NyaitterClient} client */
@@ -429,6 +542,8 @@ var PostsAPI = class {
    * @param {number} [params.beforeId] - このID以前の投稿を取得
    * @param {string} [params.cursor] - キーセットカーソル
    * @returns {Promise<{ posts: object[], has_next?: boolean, next_cursor?: any }>}
+   *
+   * `query` に `to:`、`has:image`、`has:video`、`lang:` を含められます。
    *
    * @example
    * const { posts } = await client.posts.search({ query: 'ねこ' });
@@ -598,7 +713,7 @@ var PostsAPI = class {
    * @param {string} [params.content] - 投稿本文
    * @param {number} [params.replyToId] - 返信先の投稿 ID
    * @param {number} [params.quoteId] - 引用・リポストする投稿 ID
-   * @param {Array<object>} [params.attachments] - 添付ファイル/投票一覧
+   * @param {Array<object>} [params.attachments] - 添付ファイル/投票一覧。画像の代替テキストは alt に指定します。
    * @param {boolean} [params.mask=false] - 閲覧注意マスクフラグ
    * @param {string} [params.maskReason] - 閲覧注意マスクの理由
    * @param {boolean} [params.lock=false] - フォロワー限定公開フラグ
@@ -608,6 +723,9 @@ var PostsAPI = class {
    * @param {'everyone'|'following'|'mentioned_only'} [params.replyControl='everyone'] - 返信可能範囲
    * @param {number} [params.postAsUserId] - インポスター等の代理投稿ユーザーID
    * @param {string|null} [params.scheduledAt] - 投稿日時
+   * @param {'public'|'followers'|'mutual'|'private'} [params.visibility] - 公開範囲
+   * @param {boolean} [params.isArticle] - 長文記事として投稿する
+   * @param {string|null} [params.articleTitle] - 記事のタイトル
    * @param {string} [params.clientNonce] - 投稿の重複防止キー。省略時は自動生成します
    * @param {object} [options]
    * @param {AbortSignal} [options.signal] - 送信を中断するシグナル
@@ -631,7 +749,10 @@ var PostsAPI = class {
     replyControl = "everyone",
     postAsUserId,
     scheduledAt,
-    clientNonce
+    clientNonce,
+    visibility,
+    isArticle,
+    articleTitle
   } = {}, options) {
     const nonce = clientNonce || (typeof crypto !== "undefined" && typeof crypto.randomUUID === "function" ? crypto.randomUUID() : `${Date.now()}-${Math.random().toString(36).slice(2, 9)}`);
     return this._client._post("/posts", {
@@ -648,7 +769,10 @@ var PostsAPI = class {
       reply_control: replyControl,
       post_as_user_id: postAsUserId,
       scheduled_at: scheduledAt,
-      client_nonce: nonce
+      client_nonce: nonce,
+      visibility,
+      isArticle,
+      articleTitle
     }, void 0, options);
   }
   /**
@@ -657,22 +781,26 @@ var PostsAPI = class {
    * @param {number} postId - 投稿 ID
    * @param {object} params
    * @param {string} params.content - 更新後の投稿本文
-   * @param {Array<object>} [params.attachments] - 添付ファイル
+   * @param {Array<object>} [params.attachments] - 添付ファイル。画像の代替テキストは alt に指定します。
    * @param {boolean} [params.mask] - 閲覧注意マスク
    * @param {string} [params.maskReason] - 閲覧注意マスクの理由
    * @param {boolean} [params.lock] - 鍵
    * @param {'everyone'|'following'|'mentioned_only'} [params.replyControl] - 返信可能範囲
+   * @param {boolean} [params.isArticle] - 長文記事として保存する
+   * @param {string|null} [params.articleTitle] - 記事のタイトル
    * @returns {Promise<{ success: boolean, queued: boolean, action_id?: string }>}
    */
   update(postId, params) {
-    const { content, attachments, mask, maskReason, lock, replyControl } = params ?? {};
+    const { content, attachments, mask, maskReason, lock, replyControl, isArticle, articleTitle } = params ?? {};
     return this._client._put(`/posts/${encodeURIComponent(postId)}`, {
       content,
       attachments,
       mask,
       mask_reason: maskReason,
       lock,
-      reply_control: replyControl
+      reply_control: replyControl,
+      isArticle,
+      articleTitle
     });
   }
   /**
@@ -2003,6 +2131,7 @@ var NotificationsAPI = class {
    * @param {string} [params.cursor] - 続きの取得に使うカーソル。指定すると offset は使いません
    * @param {string|Date} [params.since] - この日時以降の通知のみ取得
    * @param {string[]} [params.types] - 絞り込む通知の種類
+   * @param {boolean} [params.grouped] - 同じ対象への通知をまとめる
    * @param {number[]} [params.fromUserIds] - 絞り込む送信者ユーザーの ID
    * @param {import('../NyaitterClient.js').RequestOptions} [options]
    * @returns {Promise<{ notifications: object[], notification_unread_count: number, has_more?: boolean, next_cursor?: string|null }>}
@@ -2011,14 +2140,15 @@ var NotificationsAPI = class {
    * const { notifications, notification_unread_count } = await client.notifications.list();
    * console.log(`未読: ${notification_unread_count} 件`);
    */
-  list({ limit = 50, offset = 0, cursor, since, types, fromUserIds } = {}, options) {
+  list({ limit = 50, offset = 0, cursor, since, types, fromUserIds, grouped } = {}, options) {
     return this._client._get("/notifications", {
       limit,
       offset,
       cursor,
       since: since instanceof Date ? since.toISOString() : since,
       types,
-      from_user_ids: fromUserIds
+      from_user_ids: fromUserIds,
+      grouped
     }, options);
   }
   /**
@@ -2073,6 +2203,14 @@ var NotificationsAPI = class {
    */
   markAsClicked(notificationId) {
     return this._client._put(`/notifications/${encodeURIComponent(notificationId)}/clicked`, {});
+  }
+  /**
+   * 指定した通知をまとめて既読にします。
+   * @param {number[]} notificationIds
+   * @returns {Promise<{ success: boolean, notification_unread_count: number }>}
+   */
+  markGroupAsRead(notificationIds) {
+    return this._client._put("/notifications/read-group", { notification_ids: notificationIds });
   }
   /**
    * 指定したポストに紐づく自分の通知をすべて既読にします。
@@ -4374,6 +4512,9 @@ var NyaitterClient = class {
     }
     this.auth = new AuthAPI(this);
     this.posts = new PostsAPI(this);
+    this.analytics = new AnalyticsAPI(this);
+    this.bookmarkFolders = new BookmarkFoldersAPI(this);
+    this.lists = new ListsAPI(this);
     this.notes = new NotesAPI(this);
     this.polls = new PollsAPI(this);
     this.users = new UsersAPI(this);

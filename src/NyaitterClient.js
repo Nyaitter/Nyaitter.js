@@ -15,6 +15,9 @@
 
 import { SDK_VERSION } from './version.js';
 import { AuthAPI } from './api/AuthAPI.js';
+import { ListsAPI } from './api/ListsAPI.js';
+import { BookmarkFoldersAPI } from './api/BookmarkFoldersAPI.js';
+import { AnalyticsAPI } from './api/AnalyticsAPI.js';
 import { PostsAPI } from './api/PostsAPI.js';
 import { NotesAPI } from './api/NotesAPI.js';
 import { PollsAPI } from './api/PollsAPI.js';
@@ -76,6 +79,9 @@ export class NyaitterClient {
 
     this.auth = new AuthAPI(this);
     this.posts = new PostsAPI(this);
+    this.analytics = new AnalyticsAPI(this);
+    this.bookmarkFolders = new BookmarkFoldersAPI(this);
+    this.lists = new ListsAPI(this);
     this.notes = new NotesAPI(this);
     this.polls = new PollsAPI(this);
     this.users = new UsersAPI(this);
