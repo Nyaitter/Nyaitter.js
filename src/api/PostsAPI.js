@@ -94,6 +94,24 @@ export class PostsAPI {
   }
 
   /**
+   * 表示中のおすすめ一覧に追加できる新しい投稿を取得します。
+   *
+   * @param {object} [params]
+   * @param {number} [params.limit=30] - 取得件数 (1–100)
+   * @param {number[]} [params.presentIds] - 表示中の投稿 ID (最大1024件)
+   * @param {{id: number, ageSeconds: number}[]} [params.seen] - 閲覧した投稿と経過秒数 (最大256件)
+   * @param {import('../NyaitterClient.js').RequestOptions} [options]
+   * @returns {Promise<{ posts: import('../models.js').Post[], has_more: boolean, next_cursor: any, context?: any, meta?: any }>}
+   */
+  getRecommendedHead({ limit = 30, presentIds = [], seen = [] } = {}, options) {
+    return this._client._post('/posts/recommended/head', {
+      limit,
+      present_ids: presentIds,
+      seen: seen.map(({ id, ageSeconds }) => ({ id, age_seconds: ageSeconds })),
+    }, undefined, options);
+  }
+
+  /**
    * トレンド投稿一覧を取得します。
    *
    * @param {object} [params]
@@ -528,7 +546,7 @@ export class PostsAPI {
    * 複数の投稿 ID のメトリクスを一括取得します。
    *
    * @param {number[]} postIds - 投稿 ID 配列
-   * @returns {Promise<{ metrics: Array<{ post_id: number, like_count: number, star_count: number, reply_count: number, repost_count: number }> }>}
+   * @returns {Promise<{ metrics: import('../models.js').PostMetrics[] }>}
    */
   getMetrics(postIds) {
     return this._client._post('/posts/metrics', { post_ids: postIds });

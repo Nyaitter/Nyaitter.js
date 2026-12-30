@@ -151,10 +151,36 @@ export type Post = {
     impression_count: number;
     liked_by_me: boolean;
     starred_by_me: boolean;
+    /**
+     * 本人が公開済みのリポストまたは引用を持っている場合に true。
+     */
+    reposted_by_me?: boolean;
     recommendation_penalty: number;
     age_rating: number;
     community_notes: object[];
     community_notes_eligible: boolean;
+};
+export type PostMetrics = {
+    post_id: number;
+    like_count: number;
+    star_count: number;
+    reply_count: number;
+    repost_count: number;
+    liked_by_me: boolean;
+    starred_by_me: boolean;
+    reposted_by_me: boolean;
+};
+export type PostRepostStateEvent = {
+    type: 'post_repost_state';
+    post_id: number;
+    reposted_by_me: boolean;
+    action_id?: string;
+    success?: true;
+} | {
+    type: 'post_repost_state';
+    action_id: string;
+    success: boolean;
+    post_id?: number;
 };
 export type RequestOptions = {
     method?: string;
@@ -297,10 +323,15 @@ export type ServerStatus = {
  * @property {number} impression_count
  * @property {boolean} liked_by_me
  * @property {boolean} starred_by_me
+ * @property {boolean} [reposted_by_me] 本人が公開済みのリポストまたは引用を持っている場合に true。
  * @property {number} recommendation_penalty
  * @property {number} age_rating
  * @property {object[]} community_notes
  * @property {boolean} community_notes_eligible
+ */
+/**
+ * @typedef {{post_id: number, like_count: number, star_count: number, reply_count: number, repost_count: number, liked_by_me: boolean, starred_by_me: boolean, reposted_by_me: boolean}} PostMetrics
+ * @typedef {{type: 'post_repost_state', post_id: number, reposted_by_me: boolean, action_id?: string, success?: true} | {type: 'post_repost_state', action_id: string, success: boolean, post_id?: number}} PostRepostStateEvent
  */
 /**
  * @typedef {{method?: string, body?: any, query?: Record<string, any>, headers?: Record<string, string>, signal?: AbortSignal|null, cache?: RequestCache}} RequestOptions

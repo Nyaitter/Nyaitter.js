@@ -9,6 +9,7 @@
 | GET `/trending` (posts, optional) | `posts.getTrending` | limit。`{posts}` |
 | GET `/search` (posts, optional) | `posts.search` | SDKは `/posts/search`。`q,limit,offset,before_id,cursor`。 |
 | GET `/recommended` (posts, optional) | `posts.getRecommended` | limit/offset/before_id/cursor。 |
+| POST `/recommended/head` (posts, optional) | `posts.getRecommendedHead` | limit/present_ids/seen (id/age_seconds)。 |
 | GET `/page` (posts, optional) | `posts.getPage`, `posts.getTimeline` | mode/tab/q/user_id/sub_type/pin_id/ids/limit/offset/before_id/cursor。 |
 | GET `/ids` (posts, optional) | `posts.getIds` | tab/limit/offset/cursor。 |
 | GET `/trending-hashtags` (posts, optional) | `posts.getTrendingHashtags` | limit。`{trends}` |

@@ -15,6 +15,9 @@ export type UserSettings = import('./models.js').UserSettings;
 export type User = import('./models.js').User;
 export type UserStatus = import('./models.js').UserStatus;
 export type ServerStatus = import('./models.js').ServerStatus;
+export type Post = import('./models.js').Post;
+export type PostMetrics = import('./models.js').PostMetrics;
+export type PostRepostStateEvent = import('./models.js').PostRepostStateEvent;
 /**
  * @typedef {import('./models.js').CommunityNote} CommunityNote
  * @typedef {import('./models.js').NoteRatingSummary} NoteRatingSummary
@@ -27,6 +30,9 @@ export type ServerStatus = import('./models.js').ServerStatus;
  * @typedef {import('./models.js').User} User
  * @typedef {import('./models.js').UserStatus} UserStatus
  * @typedef {import('./models.js').ServerStatus} ServerStatus
+ * @typedef {import('./models.js').Post} Post
+ * @typedef {import('./models.js').PostMetrics} PostMetrics
+ * @typedef {import('./models.js').PostRepostStateEvent} PostRepostStateEvent
  */
 export { PollsAPI } from './api/PollsAPI.js';
 export { UsersAPI, getUserIconUrl } from './api/UsersAPI.js';

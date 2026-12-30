@@ -99,3 +99,14 @@ test('call chat delete/clear have typed events and sending methods', () => {
     ['callChatClear', 'call:chat-clear'], ['call', 'call:chat-clear'],
   ]);
 });
+
+test('private repost state and queue result reach raw listeners unchanged', () => {
+  const { realtime } = makeRealtime();
+  const events = [];
+  realtime.on('raw', event => events.push(event));
+  const state = { type: 'post_repost_state', post_id: 42, reposted_by_me: true, action_id: 'job-1', success: true };
+  const failure = { type: 'post_repost_state', action_id: 'job-2', success: false };
+  realtime._handleMessage(JSON.stringify(state));
+  realtime._handleMessage(JSON.stringify(failure));
+  assert.deepEqual(events, [state, failure]);
+});

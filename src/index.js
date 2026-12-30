@@ -17,6 +17,9 @@ export { NotesAPI } from './api/NotesAPI.js';
  * @typedef {import('./models.js').User} User
  * @typedef {import('./models.js').UserStatus} UserStatus
  * @typedef {import('./models.js').ServerStatus} ServerStatus
+ * @typedef {import('./models.js').Post} Post
+ * @typedef {import('./models.js').PostMetrics} PostMetrics
+ * @typedef {import('./models.js').PostRepostStateEvent} PostRepostStateEvent
  */
 export { PollsAPI } from './api/PollsAPI.js';
 export { UsersAPI, getUserIconUrl } from './api/UsersAPI.js';

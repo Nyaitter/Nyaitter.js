@@ -86,10 +86,16 @@
  * @property {number} impression_count
  * @property {boolean} liked_by_me
  * @property {boolean} starred_by_me
+ * @property {boolean} [reposted_by_me] 本人が公開済みのリポストまたは引用を持っている場合に true。
  * @property {number} recommendation_penalty
  * @property {number} age_rating
  * @property {object[]} community_notes
  * @property {boolean} community_notes_eligible
+ */
+
+/**
+ * @typedef {{post_id: number, like_count: number, star_count: number, reply_count: number, repost_count: number, liked_by_me: boolean, starred_by_me: boolean, reposted_by_me: boolean}} PostMetrics
+ * @typedef {{type: 'post_repost_state', post_id: number, reposted_by_me: boolean, action_id?: string, success?: true} | {type: 'post_repost_state', action_id: string, success: boolean, post_id?: number}} PostRepostStateEvent
  */
 
 /**

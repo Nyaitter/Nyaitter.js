@@ -144,3 +144,17 @@ test('requests send Accept application/json unless overridden', async () => {
   await client.request('GET', '/users/1', { headers: { Accept: 'text/html' } });
   assert.equal(seen[1].headers.Accept, 'text/html');
 });
+
+test('recommended head sends viewer-present IDs and seen age as one request', async () => {
+  const { client, calls } = mockClient();
+  await client.posts.getRecommendedHead({ limit: 20, presentIds: [83,41], seen: [{ id: 12, ageSeconds: 900 }] });
+  await client.posts.getRecommendedHead();
+  assert.deepEqual(calls, [
+    { method: 'POST', path: '/server/posts/recommended/head', query: {}, body: {
+      limit: 20, present_ids: [83,41], seen: [{ id: 12, age_seconds: 900 }],
+    } },
+    { method: 'POST', path: '/server/posts/recommended/head', query: {}, body: {
+      limit: 30, present_ids: [], seen: [],
+    } },
+  ]);
+});
