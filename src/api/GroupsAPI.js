@@ -318,15 +318,19 @@ export class GroupsAPI {
    * @param {string} groupId - グループ ID
    * @param {object} [params]
    * @param {'active'|'pending'|'invited'|'banned'} [params.status='active'] - 取得するステータス
-   * @param {number} [params.limit=200] - 互換用（Serverは無視し、固定値200を使用します）
-   * @param {number} [params.offset=0] - 取得開始位置
-   * @returns {Promise<{ members: object[] }>}
+   * @param {number} [params.limit=200] - 取得件数（最大200）
+   * @param {number} [params.offset=0] - 検索結果内の取得開始位置
+   * @param {string} [params.query] - 表示名またはユーザーID
+   * @param {import('../NyaitterClient.js').RequestOptions} [options]
+   * @returns {Promise<{ members: object[], has_more: boolean, next_offset: number|null }>}
    */
-  getMembers(groupId, { status = 'active', limit = 200, offset = 0 } = {}) {
+  getMembers(groupId, { status = 'active', limit = 200, offset = 0, query } = {}, options) {
     return this._client._get(`/groups/${encodeURIComponent(groupId)}/members`, {
       status,
+      limit,
       offset,
-    });
+      q: query,
+    }, options);
   }
 
   /**

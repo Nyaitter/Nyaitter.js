@@ -27,15 +27,19 @@ test('group routes use server decision values and supported pagination', async (
 
   await client.groups.respondJoinRequest('group-id', 'request-id', 'approve');
   await client.groups.list({ query: 'cats', limit: 7, offset: 3 });
-  await client.groups.getMembers('group-id', { status: 'active', limit: 5, offset: 2 });
+  const signal = new AbortController().signal;
+  await client.groups.getMembers('group-id', { status: 'active', limit: 5, offset: 2, query: '猫 %_' }, { signal });
   await client.groups.listMine();
+  await client.groups.getMembers('group-id');
 
   assert.deepEqual(requests[0].options && JSON.parse(requests[0].options.body), { decision: 'approve' });
   assert.equal(requests[0].url.pathname, '/api/groups/group-id/join-requests/request-id/respond');
   assert.deepEqual(Object.fromEntries(requests[1].url.searchParams), { query: 'cats', limit: '7', offset: '3' });
-  assert.deepEqual(Object.fromEntries(requests[2].url.searchParams), { status: 'active', offset: '2' });
+  assert.deepEqual(Object.fromEntries(requests[2].url.searchParams), { status: 'active', limit: '5', offset: '2', q: '猫 %_' });
+  assert.equal(requests[2].options.signal, signal);
   assert.equal(requests[3].url.searchParams.get('limit'), '50');
   assert.equal(requests[3].url.searchParams.has('post_as_user_id'), false);
+  assert.deepEqual(Object.fromEntries(requests[4].url.searchParams), { status: 'active', limit: '200', offset: '0' });
 });
 
 test('post update declares and passes through the queued 202 response; quote offset is not sent', async () => {

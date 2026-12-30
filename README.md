@@ -123,7 +123,7 @@ const { user } = await serverClient.extensions.getUserInfo({ accessToken: access
 
 | メソッド | できること |
 |---|---|
-| `getTimeline({ tab, limit })` | タイムライン取得（`recommended` / `following` など） |
+| `getTimeline({ tab, limit })` | タイムライン取得（`foryou` / `following` / `friends` / `announce`） |
 | `getRecommended()` / `getPage()` / `getIds()` | おすすめ、ページ分割、ID 一覧 |
 | `getTrending({ limit })` / `getTrendingHashtags({ limit })` | トレンド投稿・ハッシュタグ |
 | `search({ query, limit })` | 検索（タグ検索は検索クエリで指定） |
@@ -218,7 +218,7 @@ await client.users.updateProfile({
 | `invite(id, userId)` / `getInvitesMine()` / `respondInvite(id, accept)` | 招待、招待への返答 |
 | `getJoinRequests(id)` / `respondJoinRequest(id, requestId, accept)` | 参加申請の承認・却下 |
 | `getRoles(id)` / `createRole(...)` / `updateRole(...)` / `deleteRole(...)` | ロール管理 |
-| `getMembers(id)` / `updateMember(...)` / `banMember(...)` / `unbanMember(...)` | メンバー管理 |
+| `getMembers(id, { query, limit, offset })` / `updateMember(...)` / `banMember(...)` / `unbanMember(...)` | メンバー管理 |
 | `getIconUrl(group)` | グループアイコンの URL |
 
 ### ステージ・通話 `client.calls`

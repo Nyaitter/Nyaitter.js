@@ -10,7 +10,7 @@ export class PostsAPI {
 
   /**
    * 最新投稿一覧を取得します。
-   * @param {{tab?: string, limit?: number, offset?: number, beforeId?: number, sinceId?: number, cursor?: string, order?: string}} [params]
+   * @param {{tab?: 'foryou'|'following'|'friends'|'announce', limit?: number, offset?: number, beforeId?: number, sinceId?: number, cursor?: string, order?: string}} [params]
    */
   list({ tab, limit, offset, beforeId, sinceId, cursor, order } = {}) {
     return this._client._get('/posts', { tab, limit, offset, before_id: beforeId, since_id: sinceId, cursor, order });
@@ -53,7 +53,7 @@ export class PostsAPI {
    * タイムラインの投稿一覧を取得します。
    *
    * @param {object} [params]
-   * @param {'foryou'|'following'} [params.tab='foryou'] - タブ
+   * @param {'foryou'|'following'|'friends'|'announce'} [params.tab='foryou'] - タブ
    * @param {number} [params.limit=20] - 取得件数
    * @param {number} [params.offset=0] - 取得開始位置
    * @param {number} [params.beforeId] - このID以前の投稿を取得
@@ -159,7 +159,7 @@ export class PostsAPI {
    *
    * @param {object} [params]
    * @param {'timeline'|'recommended'|'search'|'profile'|'ids'} [params.mode='timeline'] - ページモード
-   * @param {'foryou'|'following'} [params.tab='foryou'] - タイムライン時のタブ
+   * @param {'foryou'|'following'|'friends'|'announce'} [params.tab='foryou'] - タイムライン時のタブ
    * @param {string} [params.query] - 検索クエリ
    * @param {number} [params.userId] - ユーザーID
    * @param {'all'|'posts_only'|'replies_only'} [params.subType='all'] - プロフィール絞り込み
@@ -207,7 +207,7 @@ export class PostsAPI {
    * タイムラインの投稿 ID 一覧のみを軽量に取得します。
    *
    * @param {object} [params]
-   * @param {'foryou'|'following'} [params.tab='foryou'] - タブ
+   * @param {'foryou'|'following'|'friends'|'announce'} [params.tab='foryou'] - タブ
    * @param {number} [params.limit=30] - 取得件数
    * @param {number} [params.offset=0] - 取得開始位置
    * @param {string} [params.cursor] - キーセットカーソル

@@ -297,16 +297,21 @@ export declare class GroupsAPI {
      * @param {string} groupId - グループ ID
      * @param {object} [params]
      * @param {'active'|'pending'|'invited'|'banned'} [params.status='active'] - 取得するステータス
-     * @param {number} [params.limit=200] - 互換用（Serverは無視し、固定値200を使用します）
-     * @param {number} [params.offset=0] - 取得開始位置
-     * @returns {Promise<{ members: object[] }>}
+     * @param {number} [params.limit=200] - 取得件数（最大200）
+     * @param {number} [params.offset=0] - 検索結果内の取得開始位置
+     * @param {string} [params.query] - 表示名またはユーザーID
+     * @param {import('../NyaitterClient.js').RequestOptions} [options]
+     * @returns {Promise<{ members: object[], has_more: boolean, next_offset: number|null }>}
      */
-    getMembers(groupId: string, { status, limit, offset }?: {
+    getMembers(groupId: string, { status, limit, offset, query }?: {
         status?: 'active' | 'pending' | 'invited' | 'banned';
         limit?: number;
         offset?: number;
-    }): Promise<{
+        query?: string;
+    }, options?: import('../NyaitterClient.js').RequestOptions): Promise<{
         members: object[];
+        has_more: boolean;
+        next_offset: number | null;
     }>;
     /**
      * メンバーのロールを変更します。

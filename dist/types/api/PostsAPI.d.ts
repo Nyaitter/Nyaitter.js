@@ -8,10 +8,10 @@ export declare class PostsAPI {
     constructor(client: import('../NyaitterClient.js').NyaitterClient);
     /**
      * 最新投稿一覧を取得します。
-     * @param {{tab?: string, limit?: number, offset?: number, beforeId?: number, sinceId?: number, cursor?: string, order?: string}} [params]
+     * @param {{tab?: 'foryou'|'following'|'friends'|'announce', limit?: number, offset?: number, beforeId?: number, sinceId?: number, cursor?: string, order?: string}} [params]
      */
     list({ tab, limit, offset, beforeId, sinceId, cursor, order }?: {
-        tab?: string;
+        tab?: 'foryou' | 'following' | 'friends' | 'announce';
         limit?: number;
         offset?: number;
         beforeId?: number;
@@ -47,7 +47,7 @@ export declare class PostsAPI {
      * タイムラインの投稿一覧を取得します。
      *
      * @param {object} [params]
-     * @param {'foryou'|'following'} [params.tab='foryou'] - タブ
+     * @param {'foryou'|'following'|'friends'|'announce'} [params.tab='foryou'] - タブ
      * @param {number} [params.limit=20] - 取得件数
      * @param {number} [params.offset=0] - 取得開始位置
      * @param {number} [params.beforeId] - このID以前の投稿を取得
@@ -58,7 +58,7 @@ export declare class PostsAPI {
      * const { posts } = await client.posts.getTimeline({ tab: 'following' });
      */
     getTimeline({ tab, limit, offset, beforeId, cursor }?: {
-        tab?: 'foryou' | 'following';
+        tab?: 'foryou' | 'following' | 'friends' | 'announce';
         limit?: number;
         offset?: number;
         beforeId?: number;
@@ -164,7 +164,7 @@ export declare class PostsAPI {
      *
      * @param {object} [params]
      * @param {'timeline'|'recommended'|'search'|'profile'|'ids'} [params.mode='timeline'] - ページモード
-     * @param {'foryou'|'following'} [params.tab='foryou'] - タイムライン時のタブ
+     * @param {'foryou'|'following'|'friends'|'announce'} [params.tab='foryou'] - タイムライン時のタブ
      * @param {string} [params.query] - 検索クエリ
      * @param {number} [params.userId] - ユーザーID
      * @param {'all'|'posts_only'|'replies_only'} [params.subType='all'] - プロフィール絞り込み
@@ -180,7 +180,7 @@ export declare class PostsAPI {
      */
     getPage({ mode, tab, query, userId, subType, pinId, ids, limit, offset, beforeId, cursor, order, }?: {
         mode?: 'timeline' | 'recommended' | 'search' | 'profile' | 'ids';
-        tab?: 'foryou' | 'following';
+        tab?: 'foryou' | 'following' | 'friends' | 'announce';
         query?: string;
         userId?: number;
         subType?: 'all' | 'posts_only' | 'replies_only';
@@ -202,14 +202,14 @@ export declare class PostsAPI {
      * タイムラインの投稿 ID 一覧のみを軽量に取得します。
      *
      * @param {object} [params]
-     * @param {'foryou'|'following'} [params.tab='foryou'] - タブ
+     * @param {'foryou'|'following'|'friends'|'announce'} [params.tab='foryou'] - タブ
      * @param {number} [params.limit=30] - 取得件数
      * @param {number} [params.offset=0] - 取得開始位置
      * @param {string} [params.cursor] - キーセットカーソル
      * @returns {Promise<{ ids: number[], has_more: boolean, next_cursor?: string }>}
      */
     getIds({ tab, limit, offset, cursor }?: {
-        tab?: 'foryou' | 'following';
+        tab?: 'foryou' | 'following' | 'friends' | 'announce';
         limit?: number;
         offset?: number;
         cursor?: string;
