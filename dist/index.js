@@ -1,5 +1,5 @@
 // src/version.js
-var SDK_VERSION = "0.3.18";
+var SDK_VERSION = "0.3.19";
 
 // src/api/AuthAPI.js
 var AuthAPI = class {
@@ -279,15 +279,36 @@ var ListsAPI = class {
   }
   /** @param {string} id @param {ListPage} [page] */
   members(id, page) {
-    return this._client._get(listPath(id) + "/members", page);
+    return this._client._get(membersPath(id), page);
+  }
+  /**
+   * @param {string} id
+   * @param {number[]} userIds
+   * @param {import('../NyaitterClient.js').RequestOptions} [options]
+   * @returns {Promise<{member_ids: number[]}>}
+   */
+  async matchMembers(id, userIds, options) {
+    if (userIds.length > 100 || !userIds.every((n) => Number.isInteger(n) && n > 0 && n <= 2147483647)) {
+      throw new RangeError("Invalid member IDs");
+    }
+    if (!userIds.length) return { member_ids: [] };
+    const ids = new Set(userIds);
+    const data = await this._client._get(membersPath(id) + "/match", { ids: [...ids] }, { ...options, cache: "no-store" });
+    if (!Array.isArray(data?.member_ids) || !data.member_ids.every(
+      /** @param {number} n */
+      (n) => ids.has(n)
+    )) {
+      throw new TypeError("Invalid membership response");
+    }
+    return data;
   }
   /** @param {string} id @param {number} userId */
   addMember(id, userId) {
-    return this._client._put(listPath(id) + "/members/" + encodeURIComponent(userId), {});
+    return this._client._put(membersPath(id, userId), {});
   }
   /** @param {string} id @param {number} userId */
   removeMember(id, userId) {
-    return this._client._delete(listPath(id) + "/members/" + encodeURIComponent(userId));
+    return this._client._delete(membersPath(id, userId));
   }
   /** @param {string} id */
   subscribe(id) {
@@ -304,6 +325,10 @@ var ListsAPI = class {
 };
 function listPath(id) {
   return "/lists/" + encodeURIComponent(id);
+}
+function membersPath(id, userId) {
+  const path = listPath(id) + "/members";
+  return userId === void 0 ? path : path + "/" + encodeURIComponent(userId);
 }
 
 // src/api/BookmarkFoldersAPI.js
@@ -555,7 +580,7 @@ var PostsAPI = class {
       user_id: userId,
       sub_type: subType,
       pin_id: pinId,
-      ids: Array.isArray(ids) ? ids.join(",") : ids,
+      ids,
       limit,
       offset,
       before_id: beforeId,
@@ -1181,8 +1206,7 @@ var UsersAPI = class {
    * @returns {Promise<{ users: import('../models.js').User[] }>}
    */
   getBatch(userIds, options) {
-    const ids = Array.isArray(userIds) ? userIds.join(",") : userIds;
-    return this._client._get("/users", { ids }, options);
+    return this._client._get("/users", { ids: userIds }, options);
   }
   /**
    * `getBatch()` のエイリアスです。

@@ -212,7 +212,7 @@ export class PostsAPI {
       user_id: userId,
       sub_type: subType,
       pin_id: pinId,
-      ids: Array.isArray(ids) ? ids.join(',') : ids,
+      ids,
       limit,
       offset,
       before_id: beforeId,

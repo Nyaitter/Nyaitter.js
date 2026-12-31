@@ -28,6 +28,15 @@ export declare class ListsAPI {
     delete(id: string): Promise<any>;
     /** @param {string} id @param {ListPage} [page] */
     members(id: string, page?: ListPage): Promise<any>;
+    /**
+     * @param {string} id
+     * @param {number[]} userIds
+     * @param {import('../NyaitterClient.cjs').RequestOptions} [options]
+     * @returns {Promise<{member_ids: number[]}>}
+     */
+    matchMembers(id: string, userIds: number[], options?: import('../NyaitterClient.cjs').RequestOptions): Promise<{
+        member_ids: number[];
+    }>;
     /** @param {string} id @param {number} userId */
     addMember(id: string, userId: number): Promise<any>;
     /** @param {string} id @param {number} userId */

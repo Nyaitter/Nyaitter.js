@@ -219,8 +219,7 @@ export class UsersAPI {
    * @returns {Promise<{ users: import('../models.js').User[] }>}
    */
   getBatch(userIds, options) {
-    const ids = Array.isArray(userIds) ? userIds.join(',') : userIds;
-    return this._client._get('/users', { ids }, options);
+    return this._client._get('/users', { ids: userIds }, options);
   }
 
   /**

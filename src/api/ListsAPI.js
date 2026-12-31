@@ -39,17 +39,36 @@ export class ListsAPI {
 
   /** @param {string} id @param {ListPage} [page] */
   members(id, page) {
-    return this._client._get(listPath(id) + '/members', page);
+    return this._client._get(membersPath(id), page);
+  }
+
+  /**
+   * @param {string} id
+   * @param {number[]} userIds
+   * @param {import('../NyaitterClient.js').RequestOptions} [options]
+   * @returns {Promise<{member_ids: number[]}>}
+   */
+  async matchMembers(id, userIds, options) {
+    if (userIds.length > 100 || !userIds.every(n => Number.isInteger(n) && n > 0 && n <= 2147483647)) {
+      throw new RangeError('Invalid member IDs');
+    }
+    if (!userIds.length) return { member_ids: [] };
+    const ids = new Set(userIds);
+    const data = await this._client._get(membersPath(id) + '/match', { ids: [...ids] }, { ...options, cache: 'no-store' });
+    if (!Array.isArray(data?.member_ids) || !data.member_ids.every(/** @param {number} n */ n => ids.has(n))) {
+      throw new TypeError('Invalid membership response');
+    }
+    return data;
   }
 
   /** @param {string} id @param {number} userId */
   addMember(id, userId) {
-    return this._client._put(listPath(id) + '/members/' + encodeURIComponent(userId), {});
+    return this._client._put(membersPath(id, userId), {});
   }
 
   /** @param {string} id @param {number} userId */
   removeMember(id, userId) {
-    return this._client._delete(listPath(id) + '/members/' + encodeURIComponent(userId));
+    return this._client._delete(membersPath(id, userId));
   }
 
   /** @param {string} id */
@@ -71,4 +90,10 @@ export class ListsAPI {
 /** @param {string} id */
 function listPath(id) {
   return '/lists/' + encodeURIComponent(id);
+}
+
+/** @param {string} id @param {number} [userId] */
+function membersPath(id, userId) {
+  const path = listPath(id) + '/members';
+  return userId === undefined ? path : path + '/' + encodeURIComponent(userId);
 }
